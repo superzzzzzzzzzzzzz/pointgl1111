@@ -31,3 +31,6 @@ datatransforms_scanobjectnn_c:
   val: [PointsToTensor, PointCloudCenterAndNormalize]
   kwargs:
     gravity_dim: 1
+
+corrupt_val_freq: 20
+best_metric: clean

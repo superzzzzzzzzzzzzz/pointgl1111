@@ -223,7 +223,11 @@ class Extraction_Feat_Relu(nn.Module):
 
 #   PointsetGrouper_paradigm + norm
 class PointsetGrouper(nn.Module):
-    def __init__(self, channel, reduce, kneighbors, radi, use_xyz=True, normalize="center", **kwargs):
+    def __init__(self, channel, reduce, kneighbors, radi, use_xyz=True, normalize="center",
+                 pooling="max", robust_sigma=1.0, robust_feature_sigma=1.0,
+                 robust_mix=0.7, robust_feature_mode="none", robust_mask_penalty=0.5,
+                 robust_eps=1e-6, purifier_hidden_ratio=0.25, purifier_mix=0.5,
+                 purifier_keep=0.5, purifier_mask_penalty=0.5, **kwargs):
         """
         Give xyz[b,p,3] and fea[b,p,d], return new_xyz[b,g,3] and new_fea[b,g,k,d]
         :param groups: groups number
@@ -237,6 +241,40 @@ class PointsetGrouper(nn.Module):
         self.kneighbors = kneighbors
         self.radi = radi
         self.use_xyz = use_xyz
+        self.pooling = pooling.lower()
+        if self.pooling not in ["max", "robust", "masked_max", "purified"]:
+            print(f"Unrecognized pooling parameter ({self.pooling}), set to max. Should be one of [max, robust, masked_max, purified].")
+            self.pooling = "max"
+        self.robust_sigma = max(float(robust_sigma), robust_eps)
+        self.robust_feature_sigma = max(float(robust_feature_sigma), robust_eps)
+        self.robust_mask_penalty = max(float(robust_mask_penalty), 0.0)
+        self.robust_feature_mode = robust_feature_mode.lower()
+        if self.robust_feature_mode not in ["none", "mean", "norm"]:
+            print(f"Unrecognized robust_feature_mode ({self.robust_feature_mode}), set to none. Should be one of [none, mean, norm].")
+            self.robust_feature_mode = "none"
+        self.robust_eps = robust_eps
+        if self.pooling == "robust":
+            robust_mix = min(max(float(robust_mix), robust_eps), 1.0 - robust_eps)
+            robust_mix_logit = torch.log(torch.tensor(robust_mix / (1.0 - robust_mix), dtype=torch.float32))
+            self.robust_mix_logit = nn.Parameter(robust_mix_logit)
+        if self.pooling == "purified":
+            purifier_hidden = max(int(channel * float(purifier_hidden_ratio)), 16)
+            self.purifier = nn.Sequential(
+                nn.Linear(channel + 4, purifier_hidden),
+                nn.ReLU(inplace=True),
+                nn.Linear(purifier_hidden, purifier_hidden),
+                nn.ReLU(inplace=True),
+                nn.Linear(purifier_hidden, 1),
+            )
+            purifier_mix = min(max(float(purifier_mix), robust_eps), 1.0 - robust_eps)
+            purifier_keep = min(max(float(purifier_keep), robust_eps), 1.0 - robust_eps)
+            self.purifier_mix_logit = nn.Parameter(
+                torch.log(torch.tensor(purifier_mix / (1.0 - purifier_mix), dtype=torch.float32))
+            )
+            self.purifier_keep_logit = nn.Parameter(
+                torch.log(torch.tensor(purifier_keep / (1.0 - purifier_keep), dtype=torch.float32))
+            )
+            self.purifier_mask_penalty = max(float(purifier_mask_penalty), 0.0)
 
         if normalize is not None:
             self.normalize = normalize.lower()
@@ -251,6 +289,56 @@ class PointsetGrouper(nn.Module):
             self.affine_alpha = nn.Parameter(torch.ones([1, 1, 1, channel + add_channel]))
             self.affine_beta = nn.Parameter(torch.zeros([1, 1, 1, channel + add_channel]))
         self.ballquery = QueryAndGroup(self.radi, self.kneighbors)
+
+    def _get_reliability(self, grouped_xyz, grouped_points, anchor_points, normalize=True):
+        dist = torch.norm(grouped_xyz, dim=-1, keepdim=True)
+        dist_scale = torch.mean(dist, dim=2, keepdim=True).clamp_min(self.robust_eps)
+        norm_dist = dist / dist_scale
+
+        weights = torch.exp(-norm_dist.pow(2) / (2 * self.robust_sigma ** 2))
+        if self.robust_feature_mode == "mean":
+            feat_delta = torch.abs(grouped_points.mean(dim=-1, keepdim=True) - anchor_points.mean(dim=-1, keepdim=True).unsqueeze(2))
+            feat_scale = torch.mean(feat_delta, dim=2, keepdim=True).clamp_min(self.robust_eps)
+            norm_feat_delta = feat_delta / feat_scale
+            weights = weights * torch.exp(-norm_feat_delta.pow(2) / (2 * self.robust_feature_sigma ** 2))
+        elif self.robust_feature_mode == "norm":
+            feat_delta = torch.norm(grouped_points - anchor_points.unsqueeze(2), dim=-1, keepdim=True)
+            feat_scale = torch.mean(feat_delta, dim=2, keepdim=True).clamp_min(self.robust_eps)
+            norm_feat_delta = feat_delta / feat_scale
+            weights = weights * torch.exp(-norm_feat_delta.pow(2) / (2 * self.robust_feature_sigma ** 2))
+        if normalize:
+            return weights / torch.sum(weights, dim=2, keepdim=True).clamp_min(self.robust_eps)
+        return weights.clamp_min(self.robust_eps)
+
+    def _get_purifier_gate(self, grouped_xyz, grouped_points):
+        dist = torch.norm(grouped_xyz, dim=-1, keepdim=True)
+        purifier_input = torch.cat([grouped_xyz, dist, grouped_points], dim=-1)
+        return torch.sigmoid(self.purifier(purifier_input))
+
+    def _pool_features(self, grouped_points, weights=None, purifier_gate=None):
+        if self.pooling == "max":
+            return torch.max(grouped_points, dim=2)[0]
+
+        if self.pooling == "masked_max":
+            feature_scale = grouped_points.detach().abs().mean(dim=2, keepdim=True).clamp_min(self.robust_eps)
+            masked_points = grouped_points - self.robust_mask_penalty * (1.0 - weights) * feature_scale
+            return torch.max(masked_points, dim=2)[0]
+
+        if self.pooling == "purified":
+            feature_scale = grouped_points.detach().abs().mean(dim=2, keepdim=True).clamp_min(self.robust_eps)
+            masked_points = grouped_points - self.purifier_mask_penalty * (1.0 - purifier_gate) * feature_scale
+            purified_max = torch.max(masked_points, dim=2)[0]
+            purified_mean = torch.sum(grouped_points * purifier_gate, dim=2) / torch.sum(purifier_gate, dim=2).clamp_min(self.robust_eps)
+            raw_max = torch.max(grouped_points, dim=2)[0]
+            purifier_mix = torch.sigmoid(self.purifier_mix_logit)
+            purifier_keep = torch.sigmoid(self.purifier_keep_logit)
+            purified_feature = purifier_mix * purified_max + (1 - purifier_mix) * purified_mean
+            return purifier_keep * raw_max + (1 - purifier_keep) * purified_feature
+
+        max_points = torch.max(grouped_points, dim=2)[0]
+        mean_points = torch.sum(grouped_points * weights, dim=2)
+        robust_mix = torch.sigmoid(self.robust_mix_logit)
+        return robust_mix * max_points + (1 - robust_mix) * mean_points
 
     def forward(self, xyz, points):
         '''
@@ -268,7 +356,7 @@ class PointsetGrouper(nn.Module):
 
         # fps_idx = torch.multinomial(torch.linspace(0, N - 1, steps=N).repeat(B, 1).to(xyz.device), num_samples=self.groups, replacement=False).long()
         # fps_idx = farthest_point_sample(xyz, self.groups).long()
-        fps_idx = furthest_point_sample(xyz, xyz.shape[1]//self.reduce).long()  # [B, npoint]
+        fps_idx = furthest_point_sample(xyz, xyz.shape[1]//self.reduce).long().to(xyz.device)  # [B, npoint]
         # new_xyz = grouping_operation(xyz.transpose(1,2).contiguous(), fps_idx)      #   [B, 3, npoint]
         # new_points = grouping_operation(points.transpose(1,2).contiguous(), fps_idx)    #   [B, d, npoint]
         new_xyz = torch.gather(xyz, 1, fps_idx.unsqueeze(-1).expand(-1, -1, 3))         #   [B, npoint, 3]
@@ -293,6 +381,12 @@ class PointsetGrouper(nn.Module):
 
         # if self.use_xyz:
         #     grouped_points = torch.cat([grouped_points, grouped_xyz],dim=-1)  # [B, npoint, k, d+3]
+        if self.pooling == "robust":
+            weights = self._get_reliability(grouped_xyz, grouped_points, new_points, normalize=True)
+        elif self.pooling == "masked_max":
+            weights = self._get_reliability(grouped_xyz, grouped_points, new_points, normalize=False)
+        else:
+            weights = None
         if self.normalize is not None:
             if self.normalize =="center":
                 mean = torch.mean(grouped_points, dim=2, keepdim=True)
@@ -305,7 +399,9 @@ class PointsetGrouper(nn.Module):
             grouped_points = (grouped_points-mean)
             grouped_points = self.affine_alpha*grouped_points + self.affine_beta
 
-        new_points = torch.max(grouped_points, dim=2)[0].permute(0, 2, 1)    #   [b, d, npoint]
+        purifier_gate = self._get_purifier_gate(grouped_xyz, grouped_points) if self.pooling == "purified" else None
+
+        new_points = self._pool_features(grouped_points, weights, purifier_gate).permute(0, 2, 1)    #   [b, d, npoint]
         if self.use_xyz:
             new_points = torch.cat([new_points, new_xyz.permute(0, 2, 1)], dim=1)   #   [b, d+3, npoint]
         # new_points = torch.mean(grouped_points, dim=2).permute(0, 2, 1)    #   [b, d, npoint]
@@ -317,7 +413,12 @@ class PointGLEncoder(nn.Module):
                  activation="relu", bias=True, use_xyz=True, normalize="center",
                  with_relu=None,
                  dim_expansion=[2, 2, 2, 2], pre_blocks=[2, 2, 2, 2], radii= [0.1, 0.2, 0.4, 0.8],
-                 k_neighbors=[32, 32, 32, 32], reducers=[2, 2, 2, 2], **kwargs):
+                 k_neighbors=[32, 32, 32, 32], reducers=[2, 2, 2, 2], pooling="max",
+                 robust_sigma=1.0, robust_feature_sigma=1.0, robust_mix=0.7,
+                 robust_feature_mode="none", robust_mask_penalty=0.5,
+                 purifier_hidden_ratio=0.25, purifier_mix=0.5,
+                 purifier_keep=0.5, purifier_mask_penalty=0.5,
+                 purifier_stages=None, **kwargs):
         super().__init__()
         self.stages = len(pre_blocks)
         self.in_channels = in_channels
@@ -332,6 +433,8 @@ class PointGLEncoder(nn.Module):
 
         channels = [embed_dim]
         last_channel = embed_dim
+        if purifier_stages is not None:
+            purifier_stages = {int(stage_id) for stage_id in purifier_stages}
         for i in range(len(pre_blocks)):
             out_channel = last_channel * dim_expansion[i]
             channels.append(out_channel)
@@ -348,7 +451,20 @@ class PointGLEncoder(nn.Module):
             self.extract_feat_list.append(extract_feat)
 
             #   append pointset_grouper_list
-            local_grouper = PointsetGrouper(out_channel, reduce, kneighbor, radi, self.use_xyz, normalize)
+            stage_pooling = pooling
+            if pooling == "purified" and purifier_stages is not None and i not in purifier_stages:
+                stage_pooling = "max"
+            local_grouper = PointsetGrouper(out_channel, reduce, kneighbor, radi, self.use_xyz, normalize,
+                                            pooling=stage_pooling,
+                                            robust_sigma=robust_sigma,
+                                            robust_feature_sigma=robust_feature_sigma,
+                                            robust_mix=robust_mix,
+                                            robust_feature_mode=robust_feature_mode,
+                                            robust_mask_penalty=robust_mask_penalty,
+                                            purifier_hidden_ratio=purifier_hidden_ratio,
+                                            purifier_mix=purifier_mix,
+                                            purifier_keep=purifier_keep,
+                                            purifier_mask_penalty=purifier_mask_penalty)
             self.pointset_grouper_list.append(local_grouper)
 
             last_channel = out_channel
@@ -463,7 +579,7 @@ class FPNET(nn.Module):
     def __init__(self, points=1024, class_num=40, embed_dim=64, groups=1, res_expansion=1.0,
                  activation="relu", bias=True, use_xyz=True, normalize="center",
                  with_relu=None,
-                 dim_expansion=[2, 2, 2, 2], pre_blocks=[2, 2, 2, 2],
+                 dim_expansion=[2, 2, 2, 2], pre_blocks=[2, 2, 2, 2], radii=[0.1, 0.2, 0.4, 0.8],
                  k_neighbors=[32, 32, 32, 32], reducers=[2, 2, 2, 2], **kwargs):
         super(FPNET, self).__init__()
         self.stages = len(pre_blocks)
@@ -480,13 +596,12 @@ class FPNET(nn.Module):
 
 
         last_channel = embed_dim
-        anchor_points = self.points
         for i in range(len(pre_blocks)):
             out_channel = last_channel * dim_expansion[i]
             pre_block_num = pre_blocks[i]
             kneighbor = k_neighbors[i]
+            radi = radii[i]
             reduce = reducers[i]
-            anchor_points = anchor_points // reduce
 
             #   append pre_block_list
             extract_feat = Extraction_Feat_Relu(last_channel, out_channel, pre_block_num, groups=groups,
@@ -496,7 +611,7 @@ class FPNET(nn.Module):
             self.extract_feat_list.append(extract_feat)
 
             #   append pointset_grouper_list
-            local_grouper = PointsetGrouper(out_channel, anchor_points, kneighbor, self.use_xyz, normalize)
+            local_grouper = PointsetGrouper(out_channel, reduce, kneighbor, radi, self.use_xyz, normalize)
             self.pointset_grouper_list.append(local_grouper)
 
             last_channel = out_channel
@@ -574,7 +689,12 @@ if __name__ == '__main__':
     out = model(data)
     print(out.shape)
 
-    from thop import profile
-    flops, params = profile(model, (data,))
-    print('FLOPs = ' + str(flops/1000**3) + 'G')
-    print('Params = ' + str(params/1000**2) + 'M')
+    try:
+        import importlib
+        profile = importlib.import_module('thop').profile
+    except ImportError:
+        print('thop is not installed; skip FLOPs/Params profiling.')
+    else:
+        flops, params = profile(model, (data,))
+        print('FLOPs = ' + str(flops/1000**3) + 'G')
+        print('Params = ' + str(params/1000**2) + 'M')

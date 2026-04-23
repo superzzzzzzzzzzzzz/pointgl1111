@@ -60,7 +60,7 @@ def train_one_epoch_pointwolf(model, train_loader, optimizer, scheduler, epoch, 
             if  points.size(1) < point_all:
                 point_all = points.size(1)
             fps_idx = furthest_point_sample(
-                points[:, :, :3].contiguous(), point_all)
+                points[:, :, :3].contiguous(), point_all).to(points.device)
             fps_idx = fps_idx[:, np.random.choice(
                 point_all, npoints, False)]
             points = torch.gather(
@@ -140,7 +140,7 @@ def train_one_epoch_rsmix(model, train_loader, optimizer, scheduler, epoch, cfg)
             if  points.size(1) < point_all:
                 point_all = points.size(1)
             fps_idx = furthest_point_sample(
-                points[:, :, :3].contiguous(), point_all)
+                points[:, :, :3].contiguous(), point_all).to(points.device)
             fps_idx = fps_idx[:, np.random.choice(
                 point_all, npoints, False)]
             points = torch.gather(
@@ -232,7 +232,7 @@ def train_one_epoch_wolfmix(model, train_loader, optimizer, scheduler, epoch, cf
             if  points.size(1) < point_all:
                 point_all = points.size(1)
             fps_idx = furthest_point_sample(
-                points[:, :, :3].contiguous(), point_all)
+                points[:, :, :3].contiguous(), point_all).to(points.device)
             fps_idx = fps_idx[:, np.random.choice(
                 point_all, npoints, False)]
             points = torch.gather(

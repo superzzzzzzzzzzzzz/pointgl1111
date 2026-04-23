@@ -1,0 +1,56 @@
+model:
+  NAME: BaseCls
+  encoder_args:
+    NAME: PointGLEncoder
+    in_channels: 4
+    class_num: 15
+    embed_dim: 64
+    groups: 1
+    res_expansion: 1.0
+    activation: "relu"
+    bias: False
+    use_xyz: False
+    normalize: "anchor"
+    with_relu: False
+    dim_expansion: [2, 2, 2, 2]
+    pre_blocks: [1, 1, 1, 1]
+    radii: [0.1, 0.2, 0.4, 0.8]
+    k_neighbors: [24, 24, 24, 24]
+    reducers: [2, 2, 2, 2]
+  cls_args:
+    NAME: ClsHead
+    num_classes: 15
+    mlps: [ 512, 256 ]
+    norm_args:
+      norm: 'bn1d'
+
+corrupt_aug:
+  enabled: True
+  prob: 0.7
+  types: [scale, jitter, dropout_global, add_global, scale, jitter, dropout_global, add_global, dropout_local, add_local, rotate]
+  curriculum:
+    enabled: True
+    start_epoch: 1
+    end_epoch: 180
+    start:
+      prob: 0.45
+      scale: [0.92, 1.08]
+      jitter_sigma: 0.003
+      jitter_clip: 0.012
+      rotate_angle: [0.0, 0.2]
+      dropout_ratio: [0.03, 0.10]
+      local_dropout_ratio: [0.03, 0.10]
+      add_ratio: [0.02, 0.05]
+      local_add_ratio: [0.02, 0.05]
+      local_add_std: [0.01, 0.025]
+    end:
+      prob: 0.85
+      scale: [0.75, 1.25]
+      jitter_sigma: 0.015
+      jitter_clip: 0.05
+      rotate_angle: [0.0, 1.0]
+      dropout_ratio: [0.10, 0.35]
+      local_dropout_ratio: [0.08, 0.25]
+      add_ratio: [0.04, 0.16]
+      local_add_ratio: [0.04, 0.14]
+      local_add_std: [0.02, 0.06]

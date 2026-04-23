@@ -4,7 +4,6 @@ from torch import multiprocessing as mp
 from examples.classification.train import main as train
 from examples.classification.pretrain import main as pretrain
 from openpoints.utils import EasyConfig, dist_utils, find_free_port, generate_exp_directory, resume_exp_directory, Wandb
-from examples.classification.train_scanobjectnnc import main as main_scanobjectnnc
 
 
 if __name__ == "__main__":
@@ -55,8 +54,6 @@ if __name__ == "__main__":
 
     if cfg.mode == 'pretrain':
         main = pretrain
-    elif cfg.mode == 'scanobjectnnc':
-        main = main_scanobjectnnc
     else:
         main = train
 
