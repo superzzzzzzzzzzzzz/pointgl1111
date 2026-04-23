@@ -1,0 +1,71 @@
+model:
+  NAME: BaseCls
+  encoder_args:
+    NAME: PointGLEncoder
+    in_channels: 4
+    class_num: 15
+    embed_dim: 64
+    groups: 1
+    res_expansion: 1.0
+    activation: "relu"
+    bias: False
+    use_xyz: False
+    normalize: "anchor"
+    with_relu: False
+    dim_expansion: [2, 2, 2, 2]
+    pre_blocks: [1, 1, 1, 1]
+    radii: [0.1, 0.2, 0.4, 0.8]
+    k_neighbors: [24, 24, 24, 24]
+    reducers: [2, 2, 2, 2]
+    pooling: "purified"
+    purifier_stages: [0]
+    purifier_hidden_ratio: 0.25
+    purifier_mix: 0.2
+    purifier_keep: 0.9
+    purifier_mask_penalty: 0.2
+  cls_args:
+    NAME: ClsHead
+    num_classes: 15
+    mlps: [ 512, 256 ]
+    norm_args:
+      norm: 'bn1d'
+
+purifier_alignment:
+  enabled: True
+  stage: 0
+  loss: cosine
+  align_weight: 0.2
+  corrupt_weight: 0.2
+  corrupt_aug:
+    enabled: True
+    prob: 0.8
+    types: [jitter, dropout_local, add_local, rotate, jitter, dropout_local, add_local]
+    curriculum:
+      enabled: True
+      start_epoch: 1
+      end_epoch: 180
+      start:
+        prob: 0.45
+        jitter_sigma: 0.003
+        jitter_clip: 0.012
+        rotate_angle: [0.0, 0.2]
+        local_dropout_ratio: [0.03, 0.10]
+        local_add_ratio: [0.02, 0.05]
+        local_add_std: [0.01, 0.025]
+      end:
+        prob: 0.85
+        jitter_sigma: 0.012
+        jitter_clip: 0.04
+        rotate_angle: [0.0, 0.7]
+        local_dropout_ratio: [0.08, 0.22]
+        local_add_ratio: [0.04, 0.12]
+        local_add_std: [0.02, 0.05]
+
+datatransforms_scanobjectnn_c:
+  val: [PointsToTensor, PointCloudCenterAndNormalize]
+  kwargs:
+    gravity_dim: 1
+
+corrupt_val_freq: 20
+best_metric: joint
+best_metric_joint_weight: 0.5

@@ -1,0 +1,10 @@
+epoch: 213
+{'corruption': 'clean', 'level': 'Overall', 'OA': 67.627}
+{'corruption': 'scale', 'level': 'Overall', 'OA': 60.68}
+{'corruption': 'jitter', 'level': 'Overall', 'OA': 29.563}
+{'corruption': 'rotate', 'level': 'Overall', 'OA': 58.126}
+{'corruption': 'dropout_global', 'level': 'Overall', 'OA': 42.318}
+{'corruption': 'dropout_local', 'level': 'Overall', 'OA': 57.356}
+{'corruption': 'add_global', 'level': 'Overall', 'OA': 65.052}
+{'corruption': 'add_local', 'level': 'Overall', 'OA': 72.769}
+{'mOA': 55.123}

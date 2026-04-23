@@ -1,0 +1,1950 @@
+[04/20 13:48:05] ScanObjectNNHardest INFO: dist_url: tcp://localhost:8888
+dist_backend: nccl
+multiprocessing_distributed: False
+ngpus_per_node: 1
+world_size: 1
+launcher: mp
+local_rank: 0
+use_gpu: True
+seed: 3407
+epoch: 0
+epochs: 250
+ignore_index: None
+val_fn: validate
+deterministic: False
+sync_bn: False
+criterion_args:
+  NAME: SmoothCrossEntropy
+  label_smoothing: 0.3
+use_mask: False
+grad_norm_clip: 10
+layer_decay: 0
+step_per_update: 1
+start_epoch: 1
+sched_on_epoch: True
+wandb:
+  use_wandb: False
+  project: PointNeXt-ScanObjectNN
+  tags: ['scanobjectnn', 'train', 'pointgl_scale_add_aug', 'ngpus1', 'seed3407']
+  name: scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH
+use_amp: False
+use_voting: False
+val_freq: 1
+resume: False
+test: False
+finetune: False
+mode: train
+logname: None
+load_path: None
+print_freq: 10
+save_freq: -1
+root_dir: log/scanobjectnn
+pretrained_path: None
+datatransforms:
+  train: ['PointsToTensor', 'PointCloudScaling', 'PointCloudCenterAndNormalize', 'PointCloudRotation']
+  val: ['PointsToTensor', 'PointCloudCenterAndNormalize']
+  vote: ['PointCloudRotation']
+  kwargs:
+    scale: [0.9, 1.1]
+    angle: [0.0, 1.0, 0.0]
+    gravity_dim: 1
+feature_keys: pos
+dataset:
+  common:
+    NAME: ScanObjectNNHardest
+    data_dir: ./data/ScanObjectNN/h5_files/main_split
+  train:
+    split: train
+  val:
+    split: val
+    num_points: 1024
+num_points: 1024
+num_classes: 15
+batch_size: 32
+val_batch_size: 64
+dataloader:
+  num_workers: 6
+lr: 0.002
+optimizer:
+  NAME: adamw
+  weight_decay: 0.05
+sched: cosine
+warmup_epochs: 0
+min_lr: 0.0001
+t_max: 200
+log_dir: log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH
+model:
+  NAME: BaseCls
+  encoder_args:
+    NAME: PointGLEncoder
+    in_channels: 4
+    class_num: 15
+    embed_dim: 64
+    groups: 1
+    res_expansion: 1.0
+    activation: relu
+    bias: False
+    use_xyz: False
+    normalize: anchor
+    with_relu: False
+    dim_expansion: [2, 2, 2, 2]
+    pre_blocks: [1, 1, 1, 1]
+    radii: [0.1, 0.2, 0.4, 0.8]
+    k_neighbors: [24, 24, 24, 24]
+    reducers: [2, 2, 2, 2]
+  cls_args:
+    NAME: ClsHead
+    num_classes: 15
+    mlps: [512, 256]
+    norm_args:
+      norm: bn1d
+corrupt_aug:
+  enabled: True
+  prob: 0.6
+  types: ['scale', 'scale', 'scale', 'add_global', 'add_global', 'dropout_global']
+  curriculum:
+    enabled: True
+    start_epoch: 1
+    end_epoch: 160
+    start:
+      prob: 0.4
+      scale: [0.92, 1.08]
+      dropout_ratio: [0.02, 0.08]
+      add_ratio: [0.01, 0.04]
+    end:
+      prob: 0.7
+      scale: [0.78, 1.22]
+      dropout_ratio: [0.04, 0.2]
+      add_ratio: [0.02, 0.1]
+rank: 0
+distributed: False
+mp: False
+task_name: scanobjectnn
+exp_name: pointgl_scale_add_aug
+opts: seed-3407
+run_name: scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH
+run_dir: log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH
+exp_dir: log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH
+ckpt_dir: log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint
+log_path: log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH.log
+cfg_path: log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/cfg.yaml
+[04/20 13:48:10] ScanObjectNNHardest INFO: BaseCls(
+  (encoder): PointGLEncoder(
+    (embedding): ConvBNReLU1D(
+      (act): ReLU(inplace=True)
+      (net): Sequential(
+        (0): Conv1d(4, 64, kernel_size=(1,), stride=(1,), bias=False)
+        (1): BatchNorm1d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+      )
+    )
+    (extract_feat_list): ModuleList(
+      (0): Extraction_Feat_Relu(
+        (transfer): ConvBNReLU1D(
+          (act): ReLU(inplace=True)
+          (net): Sequential(
+            (0): Conv1d(64, 128, kernel_size=(1,), stride=(1,), bias=False)
+            (1): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (2): ReLU(inplace=True)
+          )
+        )
+        (operation): Sequential(
+          (0): ConvBNReLURes1D_woRelu(
+            (act): ReLU(inplace=True)
+            (net1): Sequential(
+              (0): Conv1d(128, 128, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+            (net2): Sequential(
+              (0): Conv1d(128, 128, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            )
+          )
+        )
+      )
+      (1): Extraction_Feat_Relu(
+        (transfer): ConvBNReLU1D(
+          (act): ReLU(inplace=True)
+          (net): Sequential(
+            (0): Conv1d(128, 256, kernel_size=(1,), stride=(1,), bias=False)
+            (1): BatchNorm1d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (2): ReLU(inplace=True)
+          )
+        )
+        (operation): Sequential(
+          (0): ConvBNReLURes1D_woRelu(
+            (act): ReLU(inplace=True)
+            (net1): Sequential(
+              (0): Conv1d(256, 256, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+            (net2): Sequential(
+              (0): Conv1d(256, 256, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            )
+          )
+        )
+      )
+      (2): Extraction_Feat_Relu(
+        (transfer): ConvBNReLU1D(
+          (act): ReLU(inplace=True)
+          (net): Sequential(
+            (0): Conv1d(256, 512, kernel_size=(1,), stride=(1,), bias=False)
+            (1): BatchNorm1d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (2): ReLU(inplace=True)
+          )
+        )
+        (operation): Sequential(
+          (0): ConvBNReLURes1D_woRelu(
+            (act): ReLU(inplace=True)
+            (net1): Sequential(
+              (0): Conv1d(512, 512, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+            (net2): Sequential(
+              (0): Conv1d(512, 512, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            )
+          )
+        )
+      )
+      (3): Extraction_Feat_Relu(
+        (transfer): ConvBNReLU1D(
+          (act): ReLU(inplace=True)
+          (net): Sequential(
+            (0): Conv1d(512, 1024, kernel_size=(1,), stride=(1,), bias=False)
+            (1): BatchNorm1d(1024, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (2): ReLU(inplace=True)
+          )
+        )
+        (operation): Sequential(
+          (0): ConvBNReLURes1D_woRelu(
+            (act): ReLU(inplace=True)
+            (net1): Sequential(
+              (0): Conv1d(1024, 1024, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(1024, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+            (net2): Sequential(
+              (0): Conv1d(1024, 1024, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(1024, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            )
+          )
+        )
+      )
+    )
+    (pointset_grouper_list): ModuleList(
+      (0): PointsetGrouper(
+        (ballquery): QueryAndGroup()
+      )
+      (1): PointsetGrouper(
+        (ballquery): QueryAndGroup()
+      )
+      (2): PointsetGrouper(
+        (ballquery): QueryAndGroup()
+      )
+      (3): PointsetGrouper(
+        (ballquery): QueryAndGroup()
+      )
+    )
+  )
+  (prediction): ClsHead(
+    (head): Sequential(
+      (0): Sequential(
+        (0): Linear(in_features=1024, out_features=512, bias=False)
+        (1): BatchNorm1d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+      )
+      (1): Dropout(p=0.5, inplace=False)
+      (2): Sequential(
+        (0): Linear(in_features=512, out_features=256, bias=False)
+        (1): BatchNorm1d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+      )
+      (3): Dropout(p=0.5, inplace=False)
+      (4): Sequential(
+        (0): Linear(in_features=256, out_features=15, bias=True)
+      )
+    )
+  )
+  (criterion): SmoothCrossEntropy()
+)
+[04/20 13:48:10] ScanObjectNNHardest INFO: Number of params: 4.1581 M
+[04/20 13:48:10] ScanObjectNNHardest INFO: Param groups = {
+  "decay": {
+    "weight_decay": 0.05,
+    "params": [
+      "encoder.embedding.net.0.weight",
+      "encoder.extract_feat_list.0.transfer.net.0.weight",
+      "encoder.extract_feat_list.0.operation.0.net1.0.weight",
+      "encoder.extract_feat_list.0.operation.0.net2.0.weight",
+      "encoder.extract_feat_list.1.transfer.net.0.weight",
+      "encoder.extract_feat_list.1.operation.0.net1.0.weight",
+      "encoder.extract_feat_list.1.operation.0.net2.0.weight",
+      "encoder.extract_feat_list.2.transfer.net.0.weight",
+      "encoder.extract_feat_list.2.operation.0.net1.0.weight",
+      "encoder.extract_feat_list.2.operation.0.net2.0.weight",
+      "encoder.extract_feat_list.3.transfer.net.0.weight",
+      "encoder.extract_feat_list.3.operation.0.net1.0.weight",
+      "encoder.extract_feat_list.3.operation.0.net2.0.weight",
+      "encoder.pointset_grouper_list.0.affine_alpha",
+      "encoder.pointset_grouper_list.0.affine_beta",
+      "encoder.pointset_grouper_list.1.affine_alpha",
+      "encoder.pointset_grouper_list.1.affine_beta",
+      "encoder.pointset_grouper_list.2.affine_alpha",
+      "encoder.pointset_grouper_list.2.affine_beta",
+      "encoder.pointset_grouper_list.3.affine_alpha",
+      "encoder.pointset_grouper_list.3.affine_beta",
+      "prediction.head.0.0.weight",
+      "prediction.head.2.0.weight",
+      "prediction.head.4.0.weight"
+    ],
+    "lr_scale": 1.0
+  },
+  "no_decay": {
+    "weight_decay": 0.0,
+    "params": [
+      "encoder.embedding.net.1.weight",
+      "encoder.embedding.net.1.bias",
+      "encoder.extract_feat_list.0.transfer.net.1.weight",
+      "encoder.extract_feat_list.0.transfer.net.1.bias",
+      "encoder.extract_feat_list.0.operation.0.net1.1.weight",
+      "encoder.extract_feat_list.0.operation.0.net1.1.bias",
+      "encoder.extract_feat_list.0.operation.0.net2.1.weight",
+      "encoder.extract_feat_list.0.operation.0.net2.1.bias",
+      "encoder.extract_feat_list.1.transfer.net.1.weight",
+      "encoder.extract_feat_list.1.transfer.net.1.bias",
+      "encoder.extract_feat_list.1.operation.0.net1.1.weight",
+      "encoder.extract_feat_list.1.operation.0.net1.1.bias",
+      "encoder.extract_feat_list.1.operation.0.net2.1.weight",
+      "encoder.extract_feat_list.1.operation.0.net2.1.bias",
+      "encoder.extract_feat_list.2.transfer.net.1.weight",
+      "encoder.extract_feat_list.2.transfer.net.1.bias",
+      "encoder.extract_feat_list.2.operation.0.net1.1.weight",
+      "encoder.extract_feat_list.2.operation.0.net1.1.bias",
+      "encoder.extract_feat_list.2.operation.0.net2.1.weight",
+      "encoder.extract_feat_list.2.operation.0.net2.1.bias",
+      "encoder.extract_feat_list.3.transfer.net.1.weight",
+      "encoder.extract_feat_list.3.transfer.net.1.bias",
+      "encoder.extract_feat_list.3.operation.0.net1.1.weight",
+      "encoder.extract_feat_list.3.operation.0.net1.1.bias",
+      "encoder.extract_feat_list.3.operation.0.net2.1.weight",
+      "encoder.extract_feat_list.3.operation.0.net2.1.bias",
+      "prediction.head.0.1.weight",
+      "prediction.head.0.1.bias",
+      "prediction.head.2.1.weight",
+      "prediction.head.2.1.bias",
+      "prediction.head.4.0.bias"
+    ],
+    "lr_scale": 1.0
+  }
+}
+[04/20 13:48:10] ScanObjectNNHardest INFO: Successfully load ScanObjectNN val size: (2882, 1024, 3), num_classes: 15
+[04/20 13:48:10] ScanObjectNNHardest INFO: length of validation dataset: 2882
+[04/20 13:48:11] ScanObjectNNHardest INFO: Successfully load ScanObjectNN val size: (2882, 1024, 3), num_classes: 15
+[04/20 13:48:11] ScanObjectNNHardest INFO: number of classes of the dataset: 15, number of points sampled from dataset: 1024, number of points as model input: 1024
+[04/20 13:48:11] ScanObjectNNHardest INFO: Training from scratch
+[04/20 13:48:12] ScanObjectNNHardest INFO: Successfully load ScanObjectNN train size: (11416, 2048, 3), num_classes: 15
+[04/20 13:48:12] ScanObjectNNHardest INFO: length of training dataset: 11416
+[04/20 13:49:12] ScanObjectNNHardest INFO: Find a better ckpt @E1
+[04/20 13:49:12] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 0.00%
+bin       : 1.01%
+box       : 0.00%
+cabinet   : 53.23%
+chair     : 32.31%
+desk      : 36.67%
+display   : 13.24%
+door      : 96.67%
+shelf     : 59.34%
+table     : 61.48%
+bed       : 0.00%
+pillow    : 11.43%
+sink      : 5.00%
+sofa      : 35.24%
+toilet    : 0.00%
+E@1	OA: 35.11	mAcc: 27.04
+
+[04/20 13:49:12] ScanObjectNNHardest INFO: Epoch 1 LR 0.002000 train_oa 28.99, val_oa 35.11, best val oa 35.11
+[04/20 13:49:12] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 13:50:06] ScanObjectNNHardest INFO: Find a better ckpt @E2
+[04/20 13:50:06] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 0.00%
+bin       : 28.64%
+box       : 0.00%
+cabinet   : 29.57%
+chair     : 66.41%
+desk      : 78.67%
+display   : 17.65%
+door      : 86.19%
+shelf     : 30.71%
+table     : 43.33%
+bed       : 9.09%
+pillow    : 27.62%
+sink      : 14.17%
+sofa      : 12.38%
+toilet    : 0.00%
+E@2	OA: 35.88	mAcc: 29.63
+
+[04/20 13:50:06] ScanObjectNNHardest INFO: Epoch 2 LR 0.002000 train_oa 43.69, val_oa 35.88, best val oa 35.88
+[04/20 13:50:06] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 13:51:00] ScanObjectNNHardest INFO: Find a better ckpt @E3
+[04/20 13:51:00] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 14.46%
+bin       : 45.23%
+box       : 0.00%
+cabinet   : 50.00%
+chair     : 88.72%
+desk      : 0.67%
+display   : 59.31%
+door      : 94.76%
+shelf     : 40.25%
+table     : 47.41%
+bed       : 10.91%
+pillow    : 77.14%
+sink      : 8.33%
+sofa      : 78.57%
+toilet    : 3.53%
+E@3	OA: 50.35	mAcc: 41.29
+
+[04/20 13:51:00] ScanObjectNNHardest INFO: Epoch 3 LR 0.002000 train_oa 51.04, val_oa 50.35, best val oa 50.35
+[04/20 13:51:00] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 13:51:53] ScanObjectNNHardest INFO: Find a better ckpt @E4
+[04/20 13:51:53] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 10.84%
+bin       : 43.22%
+box       : 0.00%
+cabinet   : 70.70%
+chair     : 82.31%
+desk      : 37.33%
+display   : 57.35%
+door      : 92.38%
+shelf     : 75.93%
+table     : 57.41%
+bed       : 68.18%
+pillow    : 63.81%
+sink      : 33.33%
+sofa      : 48.10%
+toilet    : 1.18%
+E@4	OA: 57.88	mAcc: 49.47
+
+[04/20 13:51:53] ScanObjectNNHardest INFO: Epoch 4 LR 0.001999 train_oa 55.42, val_oa 57.88, best val oa 57.88
+[04/20 13:51:54] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 13:52:47] ScanObjectNNHardest INFO: Find a better ckpt @E5
+[04/20 13:52:47] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 13.25%
+bin       : 48.74%
+box       : 0.00%
+cabinet   : 71.51%
+chair     : 79.74%
+desk      : 64.67%
+display   : 60.29%
+door      : 91.90%
+shelf     : 66.39%
+table     : 45.93%
+bed       : 24.55%
+pillow    : 67.62%
+sink      : 60.83%
+sofa      : 76.67%
+toilet    : 7.06%
+E@5	OA: 59.68	mAcc: 51.94
+
+[04/20 13:52:47] ScanObjectNNHardest INFO: Epoch 5 LR 0.001998 train_oa 59.11, val_oa 59.68, best val oa 59.68
+[04/20 13:52:47] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 13:53:37] ScanObjectNNHardest INFO: epoch:6, training time: 49.61763310432434, epochs: 1, ave time:49.61763310432434
+[04/20 13:53:41] ScanObjectNNHardest INFO: epoch:6, testing time: 3.8492815494537354, epochs: 1, ave time:3.8492815494537354
+[04/20 13:53:41] ScanObjectNNHardest INFO: Epoch 6 LR 0.001997 train_oa 62.07, val_oa 57.29, best val oa 59.68
+[04/20 13:54:31] ScanObjectNNHardest INFO: epoch:7, training time: 99.33195400238037, epochs: 2, ave time:49.665977001190186
+[04/20 13:54:35] ScanObjectNNHardest INFO: Find a better ckpt @E7
+[04/20 13:54:35] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 26.51%
+bin       : 52.26%
+box       : 1.50%
+cabinet   : 67.47%
+chair     : 88.72%
+desk      : 40.00%
+display   : 68.14%
+door      : 85.24%
+shelf     : 75.93%
+table     : 59.63%
+bed       : 79.09%
+pillow    : 65.71%
+sink      : 45.83%
+sofa      : 87.14%
+toilet    : 28.24%
+E@7	OA: 64.71	mAcc: 58.09
+
+[04/20 13:54:35] ScanObjectNNHardest INFO: epoch:7, testing time: 8.588904619216919, epochs: 2, ave time:4.2944523096084595
+[04/20 13:54:35] ScanObjectNNHardest INFO: Epoch 7 LR 0.001996 train_oa 64.18, val_oa 64.71, best val oa 64.71
+[04/20 13:54:36] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 13:55:24] ScanObjectNNHardest INFO: epoch:8, training time: 148.03458762168884, epochs: 3, ave time:49.34486254056295
+[04/20 13:55:29] ScanObjectNNHardest INFO: Find a better ckpt @E8
+[04/20 13:55:29] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 49.40%
+bin       : 62.81%
+box       : 11.28%
+cabinet   : 62.10%
+chair     : 86.67%
+desk      : 58.67%
+display   : 65.69%
+door      : 86.19%
+shelf     : 58.51%
+table     : 65.93%
+bed       : 68.18%
+pillow    : 76.19%
+sink      : 46.67%
+sofa      : 82.38%
+toilet    : 48.24%
+E@8	OA: 65.82	mAcc: 61.93
+
+[04/20 13:55:29] ScanObjectNNHardest INFO: epoch:8, testing time: 13.385222673416138, epochs: 3, ave time:4.461740891138713
+[04/20 13:55:29] ScanObjectNNHardest INFO: Epoch 8 LR 0.001994 train_oa 66.72, val_oa 65.82, best val oa 65.82
+[04/20 13:55:29] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 13:56:18] ScanObjectNNHardest INFO: epoch:9, training time: 197.0237648487091, epochs: 4, ave time:49.25594121217728
+[04/20 13:56:23] ScanObjectNNHardest INFO: epoch:9, testing time: 18.14227294921875, epochs: 4, ave time:4.5355682373046875
+[04/20 13:56:23] ScanObjectNNHardest INFO: Epoch 9 LR 0.001993 train_oa 67.69, val_oa 63.57, best val oa 65.82
+[04/20 13:57:13] ScanObjectNNHardest INFO: epoch:10, training time: 246.99687385559082, epochs: 5, ave time:49.39937477111816
+[04/20 13:57:18] ScanObjectNNHardest INFO: Find a better ckpt @E10
+[04/20 13:57:18] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 33.73%
+bin       : 73.37%
+box       : 0.00%
+cabinet   : 67.47%
+chair     : 88.21%
+desk      : 40.67%
+display   : 60.29%
+door      : 88.57%
+shelf     : 84.65%
+table     : 53.70%
+bed       : 59.09%
+pillow    : 66.67%
+sink      : 75.83%
+sofa      : 69.05%
+toilet    : 63.53%
+E@10	OA: 66.38	mAcc: 61.66
+
+[04/20 13:57:18] ScanObjectNNHardest INFO: epoch:10, testing time: 22.92354679107666, epochs: 5, ave time:4.584709358215332
+[04/20 13:57:18] ScanObjectNNHardest INFO: Epoch 10 LR 0.001991 train_oa 69.22, val_oa 66.38, best val oa 66.38
+[04/20 13:57:18] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 13:58:07] ScanObjectNNHardest INFO: epoch:11, training time: 296.0171527862549, epochs: 6, ave time:49.33619213104248
+[04/20 13:58:12] ScanObjectNNHardest INFO: epoch:11, testing time: 27.69012141227722, epochs: 6, ave time:4.615020235379537
+[04/20 13:58:12] ScanObjectNNHardest INFO: Epoch 11 LR 0.001988 train_oa 69.99, val_oa 65.13, best val oa 66.38
+[04/20 13:59:01] ScanObjectNNHardest INFO: epoch:12, training time: 345.0236003398895, epochs: 7, ave time:49.28908576284136
+[04/20 13:59:06] ScanObjectNNHardest INFO: Find a better ckpt @E12
+[04/20 13:59:06] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 13.25%
+bin       : 71.86%
+box       : 14.29%
+cabinet   : 58.06%
+chair     : 84.87%
+desk      : 30.67%
+display   : 60.29%
+door      : 96.19%
+shelf     : 83.82%
+table     : 55.19%
+bed       : 81.82%
+pillow    : 88.57%
+sink      : 42.50%
+sofa      : 90.95%
+toilet    : 55.29%
+E@12	OA: 66.41	mAcc: 61.84
+
+[04/20 13:59:06] ScanObjectNNHardest INFO: epoch:12, testing time: 32.47816610336304, epochs: 7, ave time:4.639738014766148
+[04/20 13:59:06] ScanObjectNNHardest INFO: Epoch 12 LR 0.001986 train_oa 71.57, val_oa 66.41, best val oa 66.41
+[04/20 13:59:06] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 13:59:56] ScanObjectNNHardest INFO: epoch:13, training time: 395.20481133461, epochs: 8, ave time:49.40060141682625
+[04/20 14:00:00] ScanObjectNNHardest INFO: Find a better ckpt @E13
+[04/20 14:00:00] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 42.17%
+bin       : 86.93%
+box       : 15.04%
+cabinet   : 72.04%
+chair     : 91.28%
+desk      : 36.00%
+display   : 48.53%
+door      : 93.81%
+shelf     : 63.49%
+table     : 64.81%
+bed       : 74.55%
+pillow    : 79.05%
+sink      : 53.33%
+sofa      : 80.00%
+toilet    : 45.88%
+E@13	OA: 68.22	mAcc: 63.13
+
+[04/20 14:00:00] ScanObjectNNHardest INFO: epoch:13, testing time: 36.19102096557617, epochs: 8, ave time:4.5238776206970215
+[04/20 14:00:00] ScanObjectNNHardest INFO: Epoch 13 LR 0.001983 train_oa 72.16, val_oa 68.22, best val oa 68.22
+[04/20 14:00:00] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:00:50] ScanObjectNNHardest INFO: epoch:14, training time: 445.3305492401123, epochs: 9, ave time:49.48117213779025
+[04/20 14:00:55] ScanObjectNNHardest INFO: epoch:14, testing time: 40.97335982322693, epochs: 9, ave time:4.5525955359141035
+[04/20 14:00:55] ScanObjectNNHardest INFO: Epoch 14 LR 0.001980 train_oa 72.90, val_oa 68.11, best val oa 68.22
+[04/20 14:01:44] ScanObjectNNHardest INFO: epoch:15, training time: 494.31284499168396, epochs: 10, ave time:49.4312844991684
+[04/20 14:01:49] ScanObjectNNHardest INFO: Find a better ckpt @E15
+[04/20 14:01:49] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 36.14%
+bin       : 67.34%
+box       : 5.26%
+cabinet   : 81.99%
+chair     : 76.92%
+desk      : 45.33%
+display   : 60.29%
+door      : 90.95%
+shelf     : 87.97%
+table     : 57.78%
+bed       : 72.73%
+pillow    : 80.95%
+sink      : 72.50%
+sofa      : 82.86%
+toilet    : 42.35%
+E@15	OA: 68.98	mAcc: 64.09
+
+[04/20 14:01:49] ScanObjectNNHardest INFO: epoch:15, testing time: 45.74744176864624, epochs: 10, ave time:4.574744176864624
+[04/20 14:01:49] ScanObjectNNHardest INFO: Epoch 15 LR 0.001977 train_oa 73.57, val_oa 68.98, best val oa 68.98
+[04/20 14:01:49] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:02:38] ScanObjectNNHardest INFO: epoch:16, training time: 543.4563393592834, epochs: 11, ave time:49.40512175993486
+[04/20 14:02:43] ScanObjectNNHardest INFO: epoch:16, testing time: 50.551201581954956, epochs: 11, ave time:4.595563780177724
+[04/20 14:02:43] ScanObjectNNHardest INFO: Epoch 16 LR 0.001974 train_oa 74.34, val_oa 66.00, best val oa 68.98
+[04/20 14:03:33] ScanObjectNNHardest INFO: epoch:17, training time: 593.499427318573, epochs: 12, ave time:49.45828560988108
+[04/20 14:03:38] ScanObjectNNHardest INFO: Find a better ckpt @E17
+[04/20 14:03:38] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 48.19%
+bin       : 84.42%
+box       : 12.03%
+cabinet   : 75.00%
+chair     : 88.46%
+desk      : 76.67%
+display   : 76.47%
+door      : 81.90%
+shelf     : 79.67%
+table     : 47.78%
+bed       : 73.64%
+pillow    : 81.90%
+sink      : 71.67%
+sofa      : 89.05%
+toilet    : 67.06%
+E@17	OA: 73.18	mAcc: 70.26
+
+[04/20 14:03:38] ScanObjectNNHardest INFO: epoch:17, testing time: 55.41358947753906, epochs: 12, ave time:4.617799123128255
+[04/20 14:03:38] ScanObjectNNHardest INFO: Epoch 17 LR 0.001970 train_oa 75.68, val_oa 73.18, best val oa 73.18
+[04/20 14:03:38] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:04:28] ScanObjectNNHardest INFO: epoch:18, training time: 642.609671831131, epochs: 13, ave time:49.431513217779305
+[04/20 14:04:32] ScanObjectNNHardest INFO: epoch:18, testing time: 60.25198817253113, epochs: 13, ave time:4.634768320963933
+[04/20 14:04:32] ScanObjectNNHardest INFO: Epoch 18 LR 0.001966 train_oa 76.49, val_oa 66.93, best val oa 73.18
+[04/20 14:05:22] ScanObjectNNHardest INFO: epoch:19, training time: 691.6588654518127, epochs: 14, ave time:49.404204675129485
+[04/20 14:05:26] ScanObjectNNHardest INFO: epoch:19, testing time: 65.04605412483215, epochs: 14, ave time:4.646146723202297
+[04/20 14:05:26] ScanObjectNNHardest INFO: Epoch 19 LR 0.001962 train_oa 76.77, val_oa 71.55, best val oa 73.18
+[04/20 14:06:16] ScanObjectNNHardest INFO: epoch:20, training time: 741.7012214660645, epochs: 15, ave time:49.44674809773763
+[04/20 14:06:20] ScanObjectNNHardest INFO: epoch:20, testing time: 68.86710119247437, epochs: 15, ave time:4.591140079498291
+[04/20 14:06:20] ScanObjectNNHardest INFO: Epoch 20 LR 0.001958 train_oa 77.71, val_oa 69.78, best val oa 73.18
+[04/20 14:07:11] ScanObjectNNHardest INFO: epoch:21, training time: 791.8257937431335, epochs: 16, ave time:49.48911210894585
+[04/20 14:07:15] ScanObjectNNHardest INFO: epoch:21, testing time: 73.66520380973816, epochs: 16, ave time:4.604075238108635
+[04/20 14:07:15] ScanObjectNNHardest INFO: Epoch 21 LR 0.001954 train_oa 77.72, val_oa 71.30, best val oa 73.18
+[04/20 14:08:05] ScanObjectNNHardest INFO: epoch:22, training time: 840.92937707901, epochs: 17, ave time:49.46643394582412
+[04/20 14:08:09] ScanObjectNNHardest INFO: Find a better ckpt @E22
+[04/20 14:08:09] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 48.19%
+bin       : 81.41%
+box       : 27.82%
+cabinet   : 80.38%
+chair     : 81.79%
+desk      : 50.67%
+display   : 75.00%
+door      : 92.86%
+shelf     : 82.16%
+table     : 66.30%
+bed       : 68.18%
+pillow    : 66.67%
+sink      : 70.83%
+sofa      : 88.10%
+toilet    : 60.00%
+E@22	OA: 73.70	mAcc: 69.36
+
+[04/20 14:08:09] ScanObjectNNHardest INFO: epoch:22, testing time: 78.49095582962036, epochs: 17, ave time:4.617115048801198
+[04/20 14:08:09] ScanObjectNNHardest INFO: Epoch 22 LR 0.001949 train_oa 78.81, val_oa 73.70, best val oa 73.70
+[04/20 14:08:10] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:08:59] ScanObjectNNHardest INFO: epoch:23, training time: 889.86922955513, epochs: 18, ave time:49.437179419729446
+[04/20 14:09:03] ScanObjectNNHardest INFO: epoch:23, testing time: 83.21182417869568, epochs: 18, ave time:4.622879121038649
+[04/20 14:09:03] ScanObjectNNHardest INFO: Epoch 23 LR 0.001944 train_oa 79.64, val_oa 71.79, best val oa 73.70
+[04/20 14:09:54] ScanObjectNNHardest INFO: epoch:24, training time: 940.0654911994934, epochs: 19, ave time:49.47713111576281
+[04/20 14:09:57] ScanObjectNNHardest INFO: Find a better ckpt @E24
+[04/20 14:09:57] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 57.83%
+bin       : 71.86%
+box       : 29.32%
+cabinet   : 82.80%
+chair     : 88.72%
+desk      : 55.33%
+display   : 64.22%
+door      : 90.00%
+shelf     : 68.05%
+table     : 70.00%
+bed       : 87.27%
+pillow    : 84.76%
+sink      : 54.17%
+sofa      : 82.86%
+toilet    : 72.94%
+E@24	OA: 73.77	mAcc: 70.68
+
+[04/20 14:09:57] ScanObjectNNHardest INFO: epoch:24, testing time: 87.02324604988098, epochs: 19, ave time:4.580170844730578
+[04/20 14:09:57] ScanObjectNNHardest INFO: Epoch 24 LR 0.001939 train_oa 79.56, val_oa 73.77, best val oa 73.77
+[04/20 14:09:58] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:10:48] ScanObjectNNHardest INFO: epoch:25, training time: 990.1285831928253, epochs: 20, ave time:49.506429159641264
+[04/20 14:10:52] ScanObjectNNHardest INFO: Find a better ckpt @E25
+[04/20 14:10:52] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 38.55%
+bin       : 89.95%
+box       : 12.03%
+cabinet   : 77.15%
+chair     : 88.46%
+desk      : 31.33%
+display   : 71.08%
+door      : 95.24%
+shelf     : 85.89%
+table     : 77.78%
+bed       : 80.91%
+pillow    : 80.00%
+sink      : 69.17%
+sofa      : 77.62%
+toilet    : 65.88%
+E@25	OA: 74.36	mAcc: 69.40
+
+[04/20 14:10:52] ScanObjectNNHardest INFO: epoch:25, testing time: 91.8070740699768, epochs: 20, ave time:4.59035370349884
+[04/20 14:10:52] ScanObjectNNHardest INFO: Epoch 25 LR 0.001933 train_oa 80.23, val_oa 74.36, best val oa 74.36
+[04/20 14:10:53] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:11:42] ScanObjectNNHardest INFO: epoch:26, training time: 1039.2514111995697, epochs: 21, ave time:49.488162438074745
+[04/20 14:11:47] ScanObjectNNHardest INFO: epoch:26, testing time: 96.60027956962585, epochs: 21, ave time:4.600013312839327
+[04/20 14:11:47] ScanObjectNNHardest INFO: Epoch 26 LR 0.001928 train_oa 80.54, val_oa 71.41, best val oa 74.36
+[04/20 14:12:36] ScanObjectNNHardest INFO: epoch:27, training time: 1088.2663345336914, epochs: 22, ave time:49.46665156971324
+[04/20 14:12:41] ScanObjectNNHardest INFO: epoch:27, testing time: 101.35877299308777, epochs: 22, ave time:4.607216954231262
+[04/20 14:12:41] ScanObjectNNHardest INFO: Epoch 27 LR 0.001922 train_oa 81.06, val_oa 73.66, best val oa 74.36
+[04/20 14:13:31] ScanObjectNNHardest INFO: epoch:28, training time: 1138.497685432434, epochs: 23, ave time:49.49989936662757
+[04/20 14:13:36] ScanObjectNNHardest INFO: epoch:28, testing time: 106.1370918750763, epochs: 23, ave time:4.614656168481578
+[04/20 14:13:36] ScanObjectNNHardest INFO: Epoch 28 LR 0.001916 train_oa 81.25, val_oa 73.21, best val oa 74.36
+[04/20 14:14:25] ScanObjectNNHardest INFO: epoch:29, training time: 1187.7019186019897, epochs: 24, ave time:49.48757994174957
+[04/20 14:14:30] ScanObjectNNHardest INFO: Find a better ckpt @E29
+[04/20 14:14:30] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 34.94%
+bin       : 81.91%
+box       : 11.28%
+cabinet   : 78.76%
+chair     : 92.05%
+desk      : 74.67%
+display   : 72.55%
+door      : 93.33%
+shelf     : 75.52%
+table     : 68.89%
+bed       : 60.00%
+pillow    : 86.67%
+sink      : 71.67%
+sofa      : 89.05%
+toilet    : 58.82%
+E@29	OA: 75.05	mAcc: 70.01
+
+[04/20 14:14:30] ScanObjectNNHardest INFO: epoch:29, testing time: 110.99526739120483, epochs: 24, ave time:4.624802807966868
+[04/20 14:14:30] ScanObjectNNHardest INFO: Epoch 29 LR 0.001910 train_oa 82.12, val_oa 75.05, best val oa 75.05
+[04/20 14:14:30] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:15:19] ScanObjectNNHardest INFO: epoch:30, training time: 1236.484054327011, epochs: 25, ave time:49.45936217308044
+[04/20 14:15:24] ScanObjectNNHardest INFO: epoch:30, testing time: 115.74893856048584, epochs: 25, ave time:4.629957542419434
+[04/20 14:15:24] ScanObjectNNHardest INFO: Epoch 30 LR 0.001903 train_oa 82.69, val_oa 73.18, best val oa 75.05
+[04/20 14:16:12] ScanObjectNNHardest INFO: epoch:31, training time: 1285.0191433429718, epochs: 26, ave time:49.42381320549892
+[04/20 14:16:17] ScanObjectNNHardest INFO: Find a better ckpt @E31
+[04/20 14:16:17] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 57.83%
+bin       : 81.41%
+box       : 38.35%
+cabinet   : 81.99%
+chair     : 87.18%
+desk      : 35.33%
+display   : 68.14%
+door      : 94.76%
+shelf     : 75.93%
+table     : 66.67%
+bed       : 80.00%
+pillow    : 85.71%
+sink      : 65.83%
+sofa      : 85.71%
+toilet    : 81.18%
+E@31	OA: 75.16	mAcc: 72.40
+
+[04/20 14:16:17] ScanObjectNNHardest INFO: epoch:31, testing time: 120.49241638183594, epochs: 26, ave time:4.63432370699369
+[04/20 14:16:17] ScanObjectNNHardest INFO: Epoch 31 LR 0.001896 train_oa 83.23, val_oa 75.16, best val oa 75.16
+[04/20 14:16:17] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:17:07] ScanObjectNNHardest INFO: epoch:32, training time: 1334.798968076706, epochs: 27, ave time:49.43699881765578
+[04/20 14:17:12] ScanObjectNNHardest INFO: Find a better ckpt @E32
+[04/20 14:17:12] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 49.40%
+bin       : 81.91%
+box       : 38.35%
+cabinet   : 82.80%
+chair     : 87.44%
+desk      : 65.33%
+display   : 75.98%
+door      : 86.67%
+shelf     : 95.02%
+table     : 65.19%
+bed       : 70.91%
+pillow    : 78.10%
+sink      : 63.33%
+sofa      : 88.57%
+toilet    : 72.94%
+E@32	OA: 77.31	mAcc: 73.46
+
+[04/20 14:17:12] ScanObjectNNHardest INFO: epoch:32, testing time: 125.238290309906, epochs: 27, ave time:4.638455196663186
+[04/20 14:17:12] ScanObjectNNHardest INFO: Epoch 32 LR 0.001890 train_oa 83.09, val_oa 77.31, best val oa 77.31
+[04/20 14:17:12] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:18:01] ScanObjectNNHardest INFO: epoch:33, training time: 1383.474847793579, epochs: 28, ave time:49.40981599262783
+[04/20 14:18:05] ScanObjectNNHardest INFO: epoch:33, testing time: 129.99843096733093, epochs: 28, ave time:4.642801105976105
+[04/20 14:18:05] ScanObjectNNHardest INFO: Epoch 33 LR 0.001882 train_oa 83.70, val_oa 68.98, best val oa 77.31
+[04/20 14:18:54] ScanObjectNNHardest INFO: epoch:34, training time: 1431.9755020141602, epochs: 29, ave time:49.37846558669518
+[04/20 14:18:59] ScanObjectNNHardest INFO: epoch:34, testing time: 134.73036932945251, epochs: 29, ave time:4.64587480446388
+[04/20 14:18:59] ScanObjectNNHardest INFO: Epoch 34 LR 0.001875 train_oa 83.59, val_oa 75.61, best val oa 77.31
+[04/20 14:19:48] ScanObjectNNHardest INFO: epoch:35, training time: 1481.4666793346405, epochs: 30, ave time:49.38222264448802
+[04/20 14:19:52] ScanObjectNNHardest INFO: epoch:35, testing time: 138.3806278705597, epochs: 30, ave time:4.6126875956853235
+[04/20 14:19:52] ScanObjectNNHardest INFO: Epoch 35 LR 0.001868 train_oa 83.89, val_oa 74.12, best val oa 77.31
+[04/20 14:20:42] ScanObjectNNHardest INFO: epoch:36, training time: 1531.078608751297, epochs: 31, ave time:49.38963254036442
+[04/20 14:20:46] ScanObjectNNHardest INFO: epoch:36, testing time: 143.13204646110535, epochs: 31, ave time:4.6171627890679146
+[04/20 14:20:46] ScanObjectNNHardest INFO: Epoch 36 LR 0.001860 train_oa 84.48, val_oa 75.09, best val oa 77.31
+[04/20 14:21:35] ScanObjectNNHardest INFO: epoch:37, training time: 1579.48570394516, epochs: 32, ave time:49.35892824828625
+[04/20 14:21:40] ScanObjectNNHardest INFO: epoch:37, testing time: 147.8573546409607, epochs: 32, ave time:4.620542332530022
+[04/20 14:21:40] ScanObjectNNHardest INFO: Epoch 37 LR 0.001852 train_oa 84.52, val_oa 76.86, best val oa 77.31
+[04/20 14:22:28] ScanObjectNNHardest INFO: epoch:38, training time: 1628.083055973053, epochs: 33, ave time:49.335850181001604
+[04/20 14:22:33] ScanObjectNNHardest INFO: epoch:38, testing time: 152.58709120750427, epochs: 33, ave time:4.623851248712251
+[04/20 14:22:33] ScanObjectNNHardest INFO: Epoch 38 LR 0.001844 train_oa 84.94, val_oa 75.43, best val oa 77.31
+[04/20 14:23:23] ScanObjectNNHardest INFO: epoch:39, training time: 1677.5548329353333, epochs: 34, ave time:49.3398480275098
+[04/20 14:23:27] ScanObjectNNHardest INFO: Find a better ckpt @E39
+[04/20 14:23:27] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 50.60%
+bin       : 80.90%
+box       : 45.11%
+cabinet   : 80.11%
+chair     : 89.74%
+desk      : 65.33%
+display   : 79.41%
+door      : 92.38%
+shelf     : 72.20%
+table     : 71.85%
+bed       : 87.27%
+pillow    : 82.86%
+sink      : 60.83%
+sofa      : 84.76%
+toilet    : 72.94%
+E@39	OA: 77.34	mAcc: 74.42
+
+[04/20 14:23:27] ScanObjectNNHardest INFO: epoch:39, testing time: 157.31128668785095, epochs: 34, ave time:4.626802549642675
+[04/20 14:23:27] ScanObjectNNHardest INFO: Epoch 39 LR 0.001836 train_oa 85.34, val_oa 77.34, best val oa 77.34
+[04/20 14:23:28] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:24:16] ScanObjectNNHardest INFO: epoch:40, training time: 1725.9837322235107, epochs: 35, ave time:49.31382092067174
+[04/20 14:24:21] ScanObjectNNHardest INFO: Find a better ckpt @E40
+[04/20 14:24:21] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 51.81%
+bin       : 73.87%
+box       : 17.29%
+cabinet   : 79.57%
+chair     : 93.08%
+desk      : 64.67%
+display   : 81.86%
+door      : 93.81%
+shelf     : 86.72%
+table     : 73.70%
+bed       : 70.91%
+pillow    : 80.00%
+sink      : 55.83%
+sofa      : 93.81%
+toilet    : 81.18%
+E@40	OA: 77.59	mAcc: 73.21
+
+[04/20 14:24:21] ScanObjectNNHardest INFO: epoch:40, testing time: 162.02772641181946, epochs: 35, ave time:4.62936361176627
+[04/20 14:24:21] ScanObjectNNHardest INFO: Epoch 40 LR 0.001827 train_oa 85.31, val_oa 77.59, best val oa 77.59
+[04/20 14:24:21] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:25:09] ScanObjectNNHardest INFO: epoch:41, training time: 1774.3280918598175, epochs: 36, ave time:49.286891440550484
+[04/20 14:25:14] ScanObjectNNHardest INFO: epoch:41, testing time: 166.7180278301239, epochs: 36, ave time:4.6310563286145525
+[04/20 14:25:14] ScanObjectNNHardest INFO: Epoch 41 LR 0.001819 train_oa 85.45, val_oa 76.51, best val oa 77.59
+[04/20 14:26:04] ScanObjectNNHardest INFO: epoch:42, training time: 1823.8130893707275, epochs: 37, ave time:49.292245658668314
+[04/20 14:26:07] ScanObjectNNHardest INFO: epoch:42, testing time: 170.31766867637634, epochs: 37, ave time:4.603180234496658
+[04/20 14:26:07] ScanObjectNNHardest INFO: Epoch 42 LR 0.001810 train_oa 86.12, val_oa 75.95, best val oa 77.59
+[04/20 14:26:57] ScanObjectNNHardest INFO: epoch:43, training time: 1873.2267391681671, epochs: 38, ave time:49.29544050442545
+[04/20 14:27:01] ScanObjectNNHardest INFO: Find a better ckpt @E43
+[04/20 14:27:01] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 59.04%
+bin       : 85.43%
+box       : 30.08%
+cabinet   : 75.27%
+chair     : 91.03%
+desk      : 61.33%
+display   : 73.04%
+door      : 94.76%
+shelf     : 86.31%
+table     : 77.41%
+bed       : 78.18%
+pillow    : 83.81%
+sink      : 70.00%
+sofa      : 83.33%
+toilet    : 69.41%
+E@43	OA: 77.83	mAcc: 74.56
+
+[04/20 14:27:01] ScanObjectNNHardest INFO: epoch:43, testing time: 175.02078247070312, epochs: 38, ave time:4.605810065018503
+[04/20 14:27:01] ScanObjectNNHardest INFO: Epoch 43 LR 0.001801 train_oa 86.81, val_oa 77.83, best val oa 77.83
+[04/20 14:27:02] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:27:50] ScanObjectNNHardest INFO: epoch:44, training time: 1921.6746735572815, epochs: 39, ave time:49.27370957839183
+[04/20 14:27:55] ScanObjectNNHardest INFO: epoch:44, testing time: 179.77434754371643, epochs: 39, ave time:4.609598654967088
+[04/20 14:27:55] ScanObjectNNHardest INFO: Epoch 44 LR 0.001791 train_oa 86.92, val_oa 76.89, best val oa 77.83
+[04/20 14:28:44] ScanObjectNNHardest INFO: epoch:45, training time: 1970.1800563335419, epochs: 40, ave time:49.25450140833855
+[04/20 14:28:48] ScanObjectNNHardest INFO: epoch:45, testing time: 184.49981427192688, epochs: 40, ave time:4.612495356798172
+[04/20 14:28:48] ScanObjectNNHardest INFO: Epoch 45 LR 0.001782 train_oa 87.01, val_oa 77.00, best val oa 77.83
+[04/20 14:29:38] ScanObjectNNHardest INFO: epoch:46, training time: 2019.7348244190216, epochs: 41, ave time:49.2618249858298
+[04/20 14:29:43] ScanObjectNNHardest INFO: epoch:46, testing time: 189.2387180328369, epochs: 41, ave time:4.615578488605778
+[04/20 14:29:43] ScanObjectNNHardest INFO: Epoch 46 LR 0.001772 train_oa 86.84, val_oa 77.38, best val oa 77.83
+[04/20 14:30:31] ScanObjectNNHardest INFO: epoch:47, training time: 2068.0475549697876, epochs: 42, ave time:49.23922749928066
+[04/20 14:30:36] ScanObjectNNHardest INFO: epoch:47, testing time: 193.95926451683044, epochs: 42, ave time:4.618077726591201
+[04/20 14:30:36] ScanObjectNNHardest INFO: Epoch 47 LR 0.001763 train_oa 86.92, val_oa 76.20, best val oa 77.83
+[04/20 14:31:24] ScanObjectNNHardest INFO: epoch:48, training time: 2116.435561656952, epochs: 43, ave time:49.21943166644074
+[04/20 14:31:29] ScanObjectNNHardest INFO: epoch:48, testing time: 198.67006540298462, epochs: 43, ave time:4.620234079139177
+[04/20 14:31:29] ScanObjectNNHardest INFO: Epoch 48 LR 0.001753 train_oa 87.26, val_oa 77.00, best val oa 77.83
+[04/20 14:32:19] ScanObjectNNHardest INFO: epoch:49, training time: 2165.896137237549, epochs: 44, ave time:49.22491220994429
+[04/20 14:32:23] ScanObjectNNHardest INFO: epoch:49, testing time: 203.38790011405945, epochs: 44, ave time:4.6224522753195325
+[04/20 14:32:23] ScanObjectNNHardest INFO: Epoch 49 LR 0.001743 train_oa 87.54, val_oa 76.61, best val oa 77.83
+[04/20 14:33:12] ScanObjectNNHardest INFO: epoch:50, training time: 2215.3612711429596, epochs: 45, ave time:49.23025046984355
+[04/20 14:33:17] ScanObjectNNHardest INFO: epoch:50, testing time: 208.12248373031616, epochs: 45, ave time:4.624944082895914
+[04/20 14:33:17] ScanObjectNNHardest INFO: Epoch 50 LR 0.001732 train_oa 87.74, val_oa 77.76, best val oa 77.83
+[04/20 14:34:05] ScanObjectNNHardest INFO: epoch:51, training time: 2263.691100358963, epochs: 46, ave time:49.21067609476007
+[04/20 14:34:10] ScanObjectNNHardest INFO: epoch:51, testing time: 212.84396147727966, epochs: 46, ave time:4.627042640810427
+[04/20 14:34:10] ScanObjectNNHardest INFO: Epoch 51 LR 0.001722 train_oa 88.35, val_oa 76.89, best val oa 77.83
+[04/20 14:34:59] ScanObjectNNHardest INFO: epoch:52, training time: 2313.248708963394, epochs: 47, ave time:49.218057637519024
+[04/20 14:35:03] ScanObjectNNHardest INFO: epoch:52, testing time: 216.3183834552765, epochs: 47, ave time:4.602518796920776
+[04/20 14:35:03] ScanObjectNNHardest INFO: Epoch 52 LR 0.001711 train_oa 88.16, val_oa 77.24, best val oa 77.83
+[04/20 14:35:53] ScanObjectNNHardest INFO: epoch:53, training time: 2362.9352235794067, epochs: 48, ave time:49.227817157904305
+[04/20 14:35:57] ScanObjectNNHardest INFO: epoch:53, testing time: 221.03132510185242, epochs: 48, ave time:4.604819272955258
+[04/20 14:35:57] ScanObjectNNHardest INFO: Epoch 53 LR 0.001700 train_oa 88.57, val_oa 77.06, best val oa 77.83
+[04/20 14:36:46] ScanObjectNNHardest INFO: epoch:54, training time: 2411.2711565494537, epochs: 49, ave time:49.20961543978477
+[04/20 14:36:51] ScanObjectNNHardest INFO: epoch:54, testing time: 225.74515295028687, epochs: 49, ave time:4.607043937760956
+[04/20 14:36:51] ScanObjectNNHardest INFO: Epoch 54 LR 0.001689 train_oa 88.06, val_oa 75.05, best val oa 77.83
+[04/20 14:37:39] ScanObjectNNHardest INFO: epoch:55, training time: 2459.680620908737, epochs: 50, ave time:49.193612418174745
+[04/20 14:37:44] ScanObjectNNHardest INFO: epoch:55, testing time: 230.45320653915405, epochs: 50, ave time:4.609064130783081
+[04/20 14:37:44] ScanObjectNNHardest INFO: Epoch 55 LR 0.001678 train_oa 88.43, val_oa 77.17, best val oa 77.83
+[04/20 14:38:33] ScanObjectNNHardest INFO: epoch:56, training time: 2509.258286714554, epochs: 51, ave time:49.20114287675596
+[04/20 14:38:37] ScanObjectNNHardest INFO: epoch:56, testing time: 234.00971007347107, epochs: 51, ave time:4.588425687715119
+[04/20 14:38:37] ScanObjectNNHardest INFO: Epoch 56 LR 0.001667 train_oa 89.30, val_oa 74.71, best val oa 77.83
+[04/20 14:39:27] ScanObjectNNHardest INFO: epoch:57, training time: 2558.873753786087, epochs: 52, ave time:49.209110649732445
+[04/20 14:39:31] ScanObjectNNHardest INFO: Find a better ckpt @E57
+[04/20 14:39:31] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 61.45%
+bin       : 84.92%
+box       : 50.38%
+cabinet   : 77.42%
+chair     : 89.23%
+desk      : 59.33%
+display   : 83.82%
+door      : 90.48%
+shelf     : 91.70%
+table     : 66.30%
+bed       : 75.45%
+pillow    : 72.38%
+sink      : 69.17%
+sofa      : 87.62%
+toilet    : 80.00%
+E@57	OA: 78.66	mAcc: 75.98
+
+[04/20 14:39:31] ScanObjectNNHardest INFO: epoch:57, testing time: 238.72445702552795, epochs: 52, ave time:4.5908549427986145
+[04/20 14:39:31] ScanObjectNNHardest INFO: Epoch 57 LR 0.001656 train_oa 88.78, val_oa 78.66, best val oa 78.66
+[04/20 14:39:32] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:40:20] ScanObjectNNHardest INFO: epoch:58, training time: 2607.221178293228, epochs: 53, ave time:49.19285242062695
+[04/20 14:40:25] ScanObjectNNHardest INFO: epoch:58, testing time: 243.42107224464417, epochs: 53, ave time:4.592850419710267
+[04/20 14:40:25] ScanObjectNNHardest INFO: Epoch 58 LR 0.001644 train_oa 89.61, val_oa 74.98, best val oa 78.66
+[04/20 14:41:13] ScanObjectNNHardest INFO: epoch:59, training time: 2655.6589744091034, epochs: 54, ave time:49.178869896464875
+[04/20 14:41:18] ScanObjectNNHardest INFO: epoch:59, testing time: 248.15031671524048, epochs: 54, ave time:4.595376235467416
+[04/20 14:41:18] ScanObjectNNHardest INFO: Epoch 59 LR 0.001632 train_oa 89.45, val_oa 78.07, best val oa 78.66
+[04/20 14:42:08] ScanObjectNNHardest INFO: epoch:60, training time: 2705.225993871689, epochs: 55, ave time:49.18592716130343
+[04/20 14:42:12] ScanObjectNNHardest INFO: epoch:60, testing time: 252.86894130706787, epochs: 55, ave time:4.5976171146739615
+[04/20 14:42:12] ScanObjectNNHardest INFO: Epoch 60 LR 0.001620 train_oa 89.79, val_oa 77.93, best val oa 78.66
+[04/20 14:43:01] ScanObjectNNHardest INFO: epoch:61, training time: 2753.6981558799744, epochs: 56, ave time:49.17318135499954
+[04/20 14:43:06] ScanObjectNNHardest INFO: epoch:61, testing time: 257.6126127243042, epochs: 56, ave time:4.600225227219718
+[04/20 14:43:06] ScanObjectNNHardest INFO: Epoch 61 LR 0.001608 train_oa 90.07, val_oa 78.17, best val oa 78.66
+[04/20 14:43:54] ScanObjectNNHardest INFO: epoch:62, training time: 2802.0625371932983, epochs: 57, ave time:49.15899188058418
+[04/20 14:43:59] ScanObjectNNHardest INFO: epoch:62, testing time: 262.32582092285156, epochs: 57, ave time:4.602207384611431
+[04/20 14:43:59] ScanObjectNNHardest INFO: Epoch 62 LR 0.001596 train_oa 89.75, val_oa 77.03, best val oa 78.66
+[04/20 14:44:49] ScanObjectNNHardest INFO: epoch:63, training time: 2851.7487065792084, epochs: 58, ave time:49.168081147917384
+[04/20 14:44:52] ScanObjectNNHardest INFO: epoch:63, testing time: 265.8661162853241, epochs: 58, ave time:4.583898556643519
+[04/20 14:44:52] ScanObjectNNHardest INFO: Epoch 63 LR 0.001584 train_oa 89.58, val_oa 78.63, best val oa 78.66
+[04/20 14:45:42] ScanObjectNNHardest INFO: epoch:64, training time: 2901.38595867157, epochs: 59, ave time:49.176033197823216
+[04/20 14:45:47] ScanObjectNNHardest INFO: epoch:64, testing time: 270.58768796920776, epochs: 59, ave time:4.586231999478097
+[04/20 14:45:47] ScanObjectNNHardest INFO: Epoch 64 LR 0.001572 train_oa 90.05, val_oa 76.44, best val oa 78.66
+[04/20 14:46:35] ScanObjectNNHardest INFO: epoch:65, training time: 2949.8247363567352, epochs: 60, ave time:49.163745605945586
+[04/20 14:46:40] ScanObjectNNHardest INFO: epoch:65, testing time: 275.3092408180237, epochs: 60, ave time:4.588487346967061
+[04/20 14:46:40] ScanObjectNNHardest INFO: Epoch 65 LR 0.001559 train_oa 90.50, val_oa 76.23, best val oa 78.66
+[04/20 14:47:29] ScanObjectNNHardest INFO: epoch:66, training time: 2998.243404865265, epochs: 61, ave time:49.15153122729942
+[04/20 14:47:33] ScanObjectNNHardest INFO: Find a better ckpt @E66
+[04/20 14:47:33] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 39.76%
+bin       : 85.43%
+box       : 30.08%
+cabinet   : 73.12%
+chair     : 95.13%
+desk      : 59.33%
+display   : 78.92%
+door      : 97.14%
+shelf     : 83.40%
+table     : 80.00%
+bed       : 68.18%
+pillow    : 91.43%
+sink      : 77.50%
+sofa      : 92.38%
+toilet    : 80.00%
+E@66	OA: 79.22	mAcc: 75.45
+
+[04/20 14:47:33] ScanObjectNNHardest INFO: epoch:66, testing time: 280.0277490615845, epochs: 61, ave time:4.590618837075155
+[04/20 14:47:33] ScanObjectNNHardest INFO: Epoch 66 LR 0.001546 train_oa 91.21, val_oa 79.22, best val oa 79.22
+[04/20 14:47:33] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:48:23] ScanObjectNNHardest INFO: epoch:67, training time: 3047.9771325588226, epochs: 62, ave time:49.160921492884235
+[04/20 14:48:28] ScanObjectNNHardest INFO: epoch:67, testing time: 284.75000286102295, epochs: 62, ave time:4.592741981629403
+[04/20 14:48:28] ScanObjectNNHardest INFO: Epoch 67 LR 0.001534 train_oa 90.39, val_oa 78.17, best val oa 79.22
+[04/20 14:49:16] ScanObjectNNHardest INFO: epoch:68, training time: 3096.344286441803, epochs: 63, ave time:49.148322007012744
+[04/20 14:49:21] ScanObjectNNHardest INFO: epoch:68, testing time: 289.47714400291443, epochs: 63, ave time:4.594875301633563
+[04/20 14:49:21] ScanObjectNNHardest INFO: Epoch 68 LR 0.001521 train_oa 90.90, val_oa 78.21, best val oa 79.22
+[04/20 14:50:10] ScanObjectNNHardest INFO: epoch:69, training time: 3144.7852668762207, epochs: 64, ave time:49.13726979494095
+[04/20 14:50:14] ScanObjectNNHardest INFO: Find a better ckpt @E69
+[04/20 14:50:14] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 53.01%
+bin       : 80.90%
+box       : 33.08%
+cabinet   : 85.48%
+chair     : 90.26%
+desk      : 66.67%
+display   : 82.84%
+door      : 89.52%
+shelf     : 91.70%
+table     : 69.26%
+bed       : 71.82%
+pillow    : 78.10%
+sink      : 73.33%
+sofa      : 86.67%
+toilet    : 84.71%
+E@69	OA: 79.35	mAcc: 75.82
+
+[04/20 14:50:14] ScanObjectNNHardest INFO: epoch:69, testing time: 294.20423555374146, epochs: 64, ave time:4.59694118052721
+[04/20 14:50:14] ScanObjectNNHardest INFO: Epoch 69 LR 0.001508 train_oa 90.73, val_oa 79.35, best val oa 79.35
+[04/20 14:50:15] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:51:04] ScanObjectNNHardest INFO: epoch:70, training time: 3194.380531311035, epochs: 65, ave time:49.144315866323616
+[04/20 14:51:08] ScanObjectNNHardest INFO: epoch:70, testing time: 297.74146246910095, epochs: 65, ave time:4.580637884140015
+[04/20 14:51:08] ScanObjectNNHardest INFO: Epoch 70 LR 0.001495 train_oa 91.19, val_oa 78.66, best val oa 79.35
+[04/20 14:51:57] ScanObjectNNHardest INFO: epoch:71, training time: 3243.9947423934937, epochs: 66, ave time:49.15143549081051
+[04/20 14:52:02] ScanObjectNNHardest INFO: epoch:71, testing time: 302.48182559013367, epochs: 66, ave time:4.5830579634868736
+[04/20 14:52:02] ScanObjectNNHardest INFO: Epoch 71 LR 0.001481 train_oa 91.07, val_oa 77.93, best val oa 79.35
+[04/20 14:52:51] ScanObjectNNHardest INFO: epoch:72, training time: 3292.3697288036346, epochs: 67, ave time:49.13984669856171
+[04/20 14:52:55] ScanObjectNNHardest INFO: epoch:72, testing time: 307.21857261657715, epochs: 67, ave time:4.585351830098166
+[04/20 14:52:55] ScanObjectNNHardest INFO: Epoch 72 LR 0.001468 train_oa 91.20, val_oa 78.76, best val oa 79.35
+[04/20 14:53:44] ScanObjectNNHardest INFO: epoch:73, training time: 3340.817905664444, epochs: 68, ave time:49.12967508330065
+[04/20 14:53:49] ScanObjectNNHardest INFO: Find a better ckpt @E73
+[04/20 14:53:49] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 50.60%
+bin       : 86.43%
+box       : 32.33%
+cabinet   : 86.02%
+chair     : 90.00%
+desk      : 65.33%
+display   : 70.59%
+door      : 87.14%
+shelf     : 90.87%
+table     : 75.93%
+bed       : 80.91%
+pillow    : 84.76%
+sink      : 74.17%
+sofa      : 89.52%
+toilet    : 81.18%
+E@73	OA: 79.84	mAcc: 76.39
+
+[04/20 14:53:49] ScanObjectNNHardest INFO: epoch:73, testing time: 311.9469635486603, epochs: 68, ave time:4.587455346303828
+[04/20 14:53:49] ScanObjectNNHardest INFO: Epoch 73 LR 0.001454 train_oa 91.35, val_oa 79.84, best val oa 79.84
+[04/20 14:53:49] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:54:39] ScanObjectNNHardest INFO: epoch:74, training time: 3390.3937261104584, epochs: 69, ave time:49.13614095812259
+[04/20 14:54:43] ScanObjectNNHardest INFO: epoch:74, testing time: 316.65240693092346, epochs: 69, ave time:4.589165317839471
+[04/20 14:54:43] ScanObjectNNHardest INFO: Epoch 74 LR 0.001441 train_oa 91.64, val_oa 77.13, best val oa 79.84
+[04/20 14:55:32] ScanObjectNNHardest INFO: epoch:75, training time: 3438.865074157715, epochs: 70, ave time:49.12664391653878
+[04/20 14:55:37] ScanObjectNNHardest INFO: epoch:75, testing time: 321.3786540031433, epochs: 70, ave time:4.591123628616333
+[04/20 14:55:37] ScanObjectNNHardest INFO: Epoch 75 LR 0.001427 train_oa 91.56, val_oa 79.04, best val oa 79.84
+[04/20 14:56:25] ScanObjectNNHardest INFO: epoch:76, training time: 3487.21621966362, epochs: 71, ave time:49.11572140371296
+[04/20 14:56:30] ScanObjectNNHardest INFO: epoch:76, testing time: 326.10312271118164, epochs: 71, ave time:4.593001728326502
+[04/20 14:56:30] ScanObjectNNHardest INFO: Epoch 76 LR 0.001414 train_oa 91.94, val_oa 79.15, best val oa 79.84
+[04/20 14:57:19] ScanObjectNNHardest INFO: epoch:77, training time: 3536.8302528858185, epochs: 72, ave time:49.122642401191925
+[04/20 14:57:23] ScanObjectNNHardest INFO: epoch:77, testing time: 329.5670771598816, epochs: 72, ave time:4.5773205161094666
+[04/20 14:57:23] ScanObjectNNHardest INFO: Epoch 77 LR 0.001400 train_oa 92.19, val_oa 77.45, best val oa 79.84
+[04/20 14:58:13] ScanObjectNNHardest INFO: epoch:78, training time: 3586.447672843933, epochs: 73, ave time:49.12942017594429
+[04/20 14:58:17] ScanObjectNNHardest INFO: epoch:78, testing time: 334.3077630996704, epochs: 73, ave time:4.579558398625622
+[04/20 14:58:17] ScanObjectNNHardest INFO: Epoch 78 LR 0.001386 train_oa 91.67, val_oa 79.32, best val oa 79.84
+[04/20 14:59:06] ScanObjectNNHardest INFO: epoch:79, training time: 3634.825139760971, epochs: 74, ave time:49.119258645418526
+[04/20 14:59:11] ScanObjectNNHardest INFO: Find a better ckpt @E79
+[04/20 14:59:11] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 62.65%
+bin       : 83.92%
+box       : 54.14%
+cabinet   : 89.78%
+chair     : 93.85%
+desk      : 58.67%
+display   : 81.86%
+door      : 89.05%
+shelf     : 81.33%
+table     : 65.56%
+bed       : 72.73%
+pillow    : 68.57%
+sink      : 75.00%
+sofa      : 90.95%
+toilet    : 82.35%
+E@79	OA: 80.12	mAcc: 76.69
+
+[04/20 14:59:11] ScanObjectNNHardest INFO: epoch:79, testing time: 339.0359585285187, epochs: 74, ave time:4.581567007142144
+[04/20 14:59:11] ScanObjectNNHardest INFO: Epoch 79 LR 0.001372 train_oa 92.19, val_oa 80.12, best val oa 80.12
+[04/20 14:59:11] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 14:59:59] ScanObjectNNHardest INFO: epoch:80, training time: 3683.2183480262756, epochs: 75, ave time:49.10957797368368
+[04/20 15:00:04] ScanObjectNNHardest INFO: Find a better ckpt @E80
+[04/20 15:00:04] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 62.65%
+bin       : 81.41%
+box       : 46.62%
+cabinet   : 79.03%
+chair     : 88.72%
+desk      : 70.67%
+display   : 85.29%
+door      : 94.76%
+shelf     : 87.55%
+table     : 74.81%
+bed       : 77.27%
+pillow    : 90.48%
+sink      : 75.83%
+sofa      : 80.00%
+toilet    : 78.82%
+E@80	OA: 80.29	mAcc: 78.26
+
+[04/20 15:00:04] ScanObjectNNHardest INFO: epoch:80, testing time: 343.76033759117126, epochs: 75, ave time:4.5834711678822835
+[04/20 15:00:04] ScanObjectNNHardest INFO: Epoch 80 LR 0.001358 train_oa 92.09, val_oa 80.29, best val oa 80.29
+[04/20 15:00:04] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 15:00:54] ScanObjectNNHardest INFO: epoch:81, training time: 3732.8165876865387, epochs: 76, ave time:49.11600773271761
+[04/20 15:00:58] ScanObjectNNHardest INFO: epoch:81, testing time: 348.4945683479309, epochs: 76, ave time:4.585454846683302
+[04/20 15:00:58] ScanObjectNNHardest INFO: Epoch 81 LR 0.001344 train_oa 92.34, val_oa 79.49, best val oa 80.29
+[04/20 15:01:47] ScanObjectNNHardest INFO: epoch:82, training time: 3781.1232175827026, epochs: 77, ave time:49.10549633224289
+[04/20 15:01:52] ScanObjectNNHardest INFO: epoch:82, testing time: 353.2314281463623, epochs: 77, ave time:4.587421144757952
+[04/20 15:01:52] ScanObjectNNHardest INFO: Epoch 82 LR 0.001329 train_oa 92.56, val_oa 78.45, best val oa 80.29
+[04/20 15:02:40] ScanObjectNNHardest INFO: epoch:83, training time: 3829.534410715103, epochs: 78, ave time:49.09659500916799
+[04/20 15:02:45] ScanObjectNNHardest INFO: epoch:83, testing time: 357.9506871700287, epochs: 78, ave time:4.589111373974727
+[04/20 15:02:45] ScanObjectNNHardest INFO: Epoch 83 LR 0.001315 train_oa 92.74, val_oa 79.32, best val oa 80.29
+[04/20 15:03:35] ScanObjectNNHardest INFO: epoch:84, training time: 3879.1709513664246, epochs: 79, ave time:49.10342976413196
+[04/20 15:03:38] ScanObjectNNHardest INFO: epoch:84, testing time: 361.4611020088196, epochs: 79, ave time:4.575456987453412
+[04/20 15:03:38] ScanObjectNNHardest INFO: Epoch 84 LR 0.001301 train_oa 92.50, val_oa 79.77, best val oa 80.29
+[04/20 15:04:28] ScanObjectNNHardest INFO: epoch:85, training time: 3928.8034896850586, epochs: 80, ave time:49.110043621063234
+[04/20 15:04:33] ScanObjectNNHardest INFO: epoch:85, testing time: 366.2150387763977, epochs: 80, ave time:4.577687984704971
+[04/20 15:04:33] ScanObjectNNHardest INFO: Epoch 85 LR 0.001286 train_oa 93.15, val_oa 78.49, best val oa 80.29
+[04/20 15:05:21] ScanObjectNNHardest INFO: epoch:86, training time: 3977.30828666687, epochs: 81, ave time:49.10257144033173
+[04/20 15:05:26] ScanObjectNNHardest INFO: epoch:86, testing time: 370.95176887512207, epochs: 81, ave time:4.5796514675941
+[04/20 15:05:26] ScanObjectNNHardest INFO: Epoch 86 LR 0.001272 train_oa 93.00, val_oa 79.67, best val oa 80.29
+[04/20 15:06:15] ScanObjectNNHardest INFO: epoch:87, training time: 4025.8589096069336, epochs: 82, ave time:49.09584036106017
+[04/20 15:06:19] ScanObjectNNHardest INFO: epoch:87, testing time: 375.6803095340729, epochs: 82, ave time:4.5814671894399135
+[04/20 15:06:19] ScanObjectNNHardest INFO: Epoch 87 LR 0.001257 train_oa 93.17, val_oa 79.63, best val oa 80.29
+[04/20 15:07:09] ScanObjectNNHardest INFO: epoch:88, training time: 4075.4495997428894, epochs: 83, ave time:49.101802406540834
+[04/20 15:07:14] ScanObjectNNHardest INFO: epoch:88, testing time: 380.449747800827, epochs: 83, ave time:4.583731901214783
+[04/20 15:07:14] ScanObjectNNHardest INFO: Epoch 88 LR 0.001243 train_oa 93.48, val_oa 79.67, best val oa 80.29
+[04/20 15:08:02] ScanObjectNNHardest INFO: epoch:89, training time: 4123.839819431305, epochs: 84, ave time:49.09333118370601
+[04/20 15:08:07] ScanObjectNNHardest INFO: epoch:89, testing time: 385.2047402858734, epochs: 84, ave time:4.585770717688969
+[04/20 15:08:07] ScanObjectNNHardest INFO: Epoch 89 LR 0.001228 train_oa 93.50, val_oa 79.81, best val oa 80.29
+[04/20 15:08:55] ScanObjectNNHardest INFO: epoch:90, training time: 4172.051906585693, epochs: 85, ave time:49.08296360689051
+[04/20 15:09:00] ScanObjectNNHardest INFO: epoch:90, testing time: 389.93694043159485, epochs: 85, ave time:4.5874934168422925
+[04/20 15:09:00] ScanObjectNNHardest INFO: Epoch 90 LR 0.001213 train_oa 93.57, val_oa 78.94, best val oa 80.29
+[04/20 15:09:50] ScanObjectNNHardest INFO: epoch:91, training time: 4221.708606958389, epochs: 86, ave time:49.08963496463243
+[04/20 15:09:53] ScanObjectNNHardest INFO: epoch:91, testing time: 393.4352626800537, epochs: 86, ave time:4.574828635814578
+[04/20 15:09:53] ScanObjectNNHardest INFO: Epoch 91 LR 0.001199 train_oa 93.69, val_oa 78.66, best val oa 80.29
+[04/20 15:10:43] ScanObjectNNHardest INFO: epoch:92, training time: 4271.279062747955, epochs: 87, ave time:49.09516164078109
+[04/20 15:10:48] ScanObjectNNHardest INFO: epoch:92, testing time: 398.18105816841125, epochs: 87, ave time:4.576793772050704
+[04/20 15:10:48] ScanObjectNNHardest INFO: Epoch 92 LR 0.001184 train_oa 93.64, val_oa 78.90, best val oa 80.29
+[04/20 15:11:36] ScanObjectNNHardest INFO: epoch:93, training time: 4319.687609195709, epochs: 88, ave time:49.08735919540579
+[04/20 15:11:41] ScanObjectNNHardest INFO: epoch:93, testing time: 402.9115843772888, epochs: 88, ave time:4.5785407315601
+[04/20 15:11:41] ScanObjectNNHardest INFO: Epoch 93 LR 0.001169 train_oa 93.63, val_oa 80.01, best val oa 80.29
+[04/20 15:12:30] ScanObjectNNHardest INFO: epoch:94, training time: 4368.049560308456, epochs: 89, ave time:49.07920854279165
+[04/20 15:12:34] ScanObjectNNHardest INFO: epoch:94, testing time: 407.63428950309753, epochs: 89, ave time:4.580160556214579
+[04/20 15:12:34] ScanObjectNNHardest INFO: Epoch 94 LR 0.001154 train_oa 94.29, val_oa 79.32, best val oa 80.29
+[04/20 15:13:24] ScanObjectNNHardest INFO: epoch:95, training time: 4417.681750059128, epochs: 90, ave time:49.08535277843475
+[04/20 15:13:29] ScanObjectNNHardest INFO: epoch:95, testing time: 412.37181973457336, epochs: 90, ave time:4.581909108161926
+[04/20 15:13:29] ScanObjectNNHardest INFO: Epoch 95 LR 0.001139 train_oa 94.04, val_oa 79.67, best val oa 80.29
+[04/20 15:14:17] ScanObjectNNHardest INFO: epoch:96, training time: 4467.288749933243, epochs: 91, ave time:49.09108516410157
+[04/20 15:14:22] ScanObjectNNHardest INFO: epoch:96, testing time: 417.1365942955017, epochs: 91, ave time:4.583918618631887
+[04/20 15:14:22] ScanObjectNNHardest INFO: Epoch 96 LR 0.001125 train_oa 93.79, val_oa 76.72, best val oa 80.29
+[04/20 15:15:11] ScanObjectNNHardest INFO: epoch:97, training time: 4515.706383466721, epochs: 92, ave time:49.083765037681744
+[04/20 15:15:15] ScanObjectNNHardest INFO: epoch:97, testing time: 421.8961977958679, epochs: 92, ave time:4.585828236911608
+[04/20 15:15:15] ScanObjectNNHardest INFO: Epoch 97 LR 0.001110 train_oa 94.36, val_oa 80.12, best val oa 80.29
+[04/20 15:16:04] ScanObjectNNHardest INFO: epoch:98, training time: 4564.029151678085, epochs: 93, ave time:49.07558227610844
+[04/20 15:16:09] ScanObjectNNHardest INFO: epoch:98, testing time: 426.6514959335327, epochs: 93, ave time:4.587650493908954
+[04/20 15:16:09] ScanObjectNNHardest INFO: Epoch 98 LR 0.001095 train_oa 94.40, val_oa 76.89, best val oa 80.29
+[04/20 15:16:58] ScanObjectNNHardest INFO: epoch:99, training time: 4613.773129224777, epochs: 94, ave time:49.082692864093374
+[04/20 15:17:03] ScanObjectNNHardest INFO: epoch:99, testing time: 431.39652585983276, epochs: 94, ave time:4.58932474318971
+[04/20 15:17:03] ScanObjectNNHardest INFO: Epoch 99 LR 0.001080 train_oa 94.94, val_oa 79.91, best val oa 80.29
+[04/20 15:17:52] ScanObjectNNHardest INFO: epoch:100, training time: 4662.098068714142, epochs: 95, ave time:49.07471651278044
+[04/20 15:17:56] ScanObjectNNHardest INFO: epoch:100, testing time: 436.1262512207031, epochs: 95, ave time:4.590802644428454
+[04/20 15:17:56] ScanObjectNNHardest INFO: Epoch 100 LR 0.001065 train_oa 94.99, val_oa 79.11, best val oa 80.29
+[04/20 15:18:45] ScanObjectNNHardest INFO: epoch:101, training time: 4710.431909799576, epochs: 96, ave time:49.06699906041225
+[04/20 15:18:50] ScanObjectNNHardest INFO: epoch:101, testing time: 440.8704047203064, epochs: 96, ave time:4.592400049169858
+[04/20 15:18:50] ScanObjectNNHardest INFO: Epoch 101 LR 0.001050 train_oa 94.69, val_oa 80.05, best val oa 80.29
+[04/20 15:19:39] ScanObjectNNHardest INFO: epoch:102, training time: 4760.090880870819, epochs: 97, ave time:49.07310186464762
+[04/20 15:19:43] ScanObjectNNHardest INFO: epoch:102, testing time: 444.297728061676, epochs: 97, ave time:4.580388949089444
+[04/20 15:19:43] ScanObjectNNHardest INFO: Epoch 102 LR 0.001035 train_oa 94.89, val_oa 80.08, best val oa 80.29
+[04/20 15:20:33] ScanObjectNNHardest INFO: epoch:103, training time: 4809.845143318176, epochs: 98, ave time:49.08005248283853
+[04/20 15:20:37] ScanObjectNNHardest INFO: epoch:103, testing time: 449.0454053878784, epochs: 98, ave time:4.582095973345698
+[04/20 15:20:37] ScanObjectNNHardest INFO: Epoch 103 LR 0.001020 train_oa 95.24, val_oa 79.25, best val oa 80.29
+[04/20 15:21:26] ScanObjectNNHardest INFO: epoch:104, training time: 4858.344288349152, epochs: 99, ave time:49.07418473079951
+[04/20 15:21:31] ScanObjectNNHardest INFO: Find a better ckpt @E104
+[04/20 15:21:31] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 57.83%
+bin       : 83.42%
+box       : 32.33%
+cabinet   : 86.29%
+chair     : 88.46%
+desk      : 58.67%
+display   : 85.29%
+door      : 92.38%
+shelf     : 89.21%
+table     : 75.56%
+bed       : 73.64%
+pillow    : 84.76%
+sink      : 74.17%
+sofa      : 95.24%
+toilet    : 74.12%
+E@104	OA: 80.50	mAcc: 76.76
+
+[04/20 15:21:31] ScanObjectNNHardest INFO: epoch:104, testing time: 453.8486433029175, epochs: 99, ave time:4.5843297303325
+[04/20 15:21:31] ScanObjectNNHardest INFO: Epoch 104 LR 0.001005 train_oa 95.23, val_oa 80.50, best val oa 80.50
+[04/20 15:21:31] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 15:22:20] ScanObjectNNHardest INFO: epoch:105, training time: 4907.048242330551, epochs: 100, ave time:49.07048242330551
+[04/20 15:22:24] ScanObjectNNHardest INFO: epoch:105, testing time: 458.6144735813141, epochs: 100, ave time:4.586144735813141
+[04/20 15:22:24] ScanObjectNNHardest INFO: Epoch 105 LR 0.000990 train_oa 94.98, val_oa 80.19, best val oa 80.50
+[04/20 15:23:14] ScanObjectNNHardest INFO: epoch:106, training time: 4956.889608860016, epochs: 101, ave time:49.07811493920808
+[04/20 15:23:19] ScanObjectNNHardest INFO: epoch:106, testing time: 463.3628659248352, epochs: 101, ave time:4.587751147770645
+[04/20 15:23:19] ScanObjectNNHardest INFO: Epoch 106 LR 0.000975 train_oa 95.12, val_oa 80.36, best val oa 80.50
+[04/20 15:24:08] ScanObjectNNHardest INFO: epoch:107, training time: 5005.454217672348, epochs: 102, ave time:49.073080565415175
+[04/20 15:24:13] ScanObjectNNHardest INFO: epoch:107, testing time: 468.1526474952698, epochs: 102, ave time:4.58973183818892
+[04/20 15:24:13] ScanObjectNNHardest INFO: Epoch 107 LR 0.000961 train_oa 95.42, val_oa 79.60, best val oa 80.50
+[04/20 15:25:01] ScanObjectNNHardest INFO: epoch:108, training time: 5053.942288637161, epochs: 103, ave time:49.06740086055496
+[04/20 15:25:06] ScanObjectNNHardest INFO: epoch:108, testing time: 472.88358187675476, epochs: 103, ave time:4.591102736667522
+[04/20 15:25:06] ScanObjectNNHardest INFO: Epoch 108 LR 0.000946 train_oa 95.39, val_oa 80.40, best val oa 80.50
+[04/20 15:25:55] ScanObjectNNHardest INFO: epoch:109, training time: 5102.38007235527, epochs: 104, ave time:49.06134684956991
+[04/20 15:25:59] ScanObjectNNHardest INFO: Find a better ckpt @E109
+[04/20 15:25:59] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 66.27%
+bin       : 88.94%
+box       : 45.11%
+cabinet   : 76.34%
+chair     : 90.77%
+desk      : 70.00%
+display   : 85.29%
+door      : 90.48%
+shelf     : 91.70%
+table     : 71.48%
+bed       : 80.91%
+pillow    : 89.52%
+sink      : 77.50%
+sofa      : 89.52%
+toilet    : 80.00%
+E@109	OA: 81.37	mAcc: 79.59
+
+[04/20 15:25:59] ScanObjectNNHardest INFO: epoch:109, testing time: 477.60495114326477, epochs: 104, ave time:4.592355299454469
+[04/20 15:25:59] ScanObjectNNHardest INFO: Epoch 109 LR 0.000931 train_oa 95.11, val_oa 81.37, best val oa 81.37
+[04/20 15:25:59] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 15:26:49] ScanObjectNNHardest INFO: epoch:110, training time: 5152.073516368866, epochs: 105, ave time:49.06736682256063
+[04/20 15:26:54] ScanObjectNNHardest INFO: epoch:110, testing time: 482.34294605255127, epochs: 105, ave time:4.593742343357631
+[04/20 15:26:54] ScanObjectNNHardest INFO: Epoch 110 LR 0.000916 train_oa 95.52, val_oa 79.98, best val oa 81.37
+[04/20 15:27:42] ScanObjectNNHardest INFO: epoch:111, training time: 5200.493476867676, epochs: 106, ave time:49.06125921573279
+[04/20 15:27:47] ScanObjectNNHardest INFO: epoch:111, testing time: 487.0902979373932, epochs: 106, ave time:4.595191489975408
+[04/20 15:27:47] ScanObjectNNHardest INFO: Epoch 111 LR 0.000901 train_oa 95.58, val_oa 80.74, best val oa 81.37
+[04/20 15:28:36] ScanObjectNNHardest INFO: epoch:112, training time: 5249.055008172989, epochs: 107, ave time:49.0565888614298
+[04/20 15:28:41] ScanObjectNNHardest INFO: epoch:112, testing time: 491.8424880504608, epochs: 107, ave time:4.596658766826737
+[04/20 15:28:41] ScanObjectNNHardest INFO: Epoch 112 LR 0.000887 train_oa 95.76, val_oa 80.81, best val oa 81.37
+[04/20 15:29:31] ScanObjectNNHardest INFO: epoch:113, training time: 5298.841612815857, epochs: 108, ave time:49.06334826681349
+[04/20 15:29:34] ScanObjectNNHardest INFO: epoch:113, testing time: 495.2301743030548, epochs: 108, ave time:4.585464576880137
+[04/20 15:29:34] ScanObjectNNHardest INFO: Epoch 113 LR 0.000872 train_oa 96.05, val_oa 80.88, best val oa 81.37
+[04/20 15:30:24] ScanObjectNNHardest INFO: epoch:114, training time: 5348.71865940094, epochs: 109, ave time:49.07081338899945
+[04/20 15:30:29] ScanObjectNNHardest INFO: epoch:114, testing time: 499.9787094593048, epochs: 109, ave time:4.5869606372413285
+[04/20 15:30:29] ScanObjectNNHardest INFO: Epoch 114 LR 0.000857 train_oa 95.92, val_oa 80.78, best val oa 81.37
+[04/20 15:31:17] ScanObjectNNHardest INFO: epoch:115, training time: 5397.282037973404, epochs: 110, ave time:49.06620034521276
+[04/20 15:31:22] ScanObjectNNHardest INFO: epoch:115, testing time: 504.76343989372253, epochs: 110, ave time:4.588758544488386
+[04/20 15:31:22] ScanObjectNNHardest INFO: Epoch 115 LR 0.000843 train_oa 95.73, val_oa 80.92, best val oa 81.37
+[04/20 15:32:11] ScanObjectNNHardest INFO: epoch:116, training time: 5445.77129817009, epochs: 111, ave time:49.06100268621702
+[04/20 15:32:16] ScanObjectNNHardest INFO: epoch:116, testing time: 509.52641701698303, epochs: 111, ave time:4.590328081234081
+[04/20 15:32:16] ScanObjectNNHardest INFO: Epoch 116 LR 0.000828 train_oa 96.04, val_oa 80.22, best val oa 81.37
+[04/20 15:33:05] ScanObjectNNHardest INFO: epoch:117, training time: 5495.580725193024, epochs: 112, ave time:49.067685046366286
+[04/20 15:33:10] ScanObjectNNHardest INFO: epoch:117, testing time: 514.2709712982178, epochs: 112, ave time:4.591705100876944
+[04/20 15:33:10] ScanObjectNNHardest INFO: Epoch 117 LR 0.000814 train_oa 96.45, val_oa 80.36, best val oa 81.37
+[04/20 15:33:59] ScanObjectNNHardest INFO: epoch:118, training time: 5544.06016087532, epochs: 113, ave time:49.0624792997816
+[04/20 15:34:04] ScanObjectNNHardest INFO: epoch:118, testing time: 519.0161366462708, epochs: 113, ave time:4.593063156161688
+[04/20 15:34:04] ScanObjectNNHardest INFO: Epoch 118 LR 0.000799 train_oa 96.62, val_oa 80.74, best val oa 81.37
+[04/20 15:34:52] ScanObjectNNHardest INFO: epoch:119, training time: 5592.424838066101, epochs: 114, ave time:49.05635822865001
+[04/20 15:34:57] ScanObjectNNHardest INFO: epoch:119, testing time: 523.7526197433472, epochs: 114, ave time:4.594321225818835
+[04/20 15:34:57] ScanObjectNNHardest INFO: Epoch 119 LR 0.000785 train_oa 96.35, val_oa 80.78, best val oa 81.37
+[04/20 15:35:45] ScanObjectNNHardest INFO: epoch:120, training time: 5640.8171973228455, epochs: 115, ave time:49.050584324546485
+[04/20 15:35:50] ScanObjectNNHardest INFO: Find a better ckpt @E120
+[04/20 15:35:50] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 54.22%
+bin       : 90.95%
+box       : 56.39%
+cabinet   : 82.53%
+chair     : 93.33%
+desk      : 58.00%
+display   : 82.84%
+door      : 95.71%
+shelf     : 85.48%
+table     : 74.81%
+bed       : 69.09%
+pillow    : 80.95%
+sink      : 78.33%
+sofa      : 94.29%
+toilet    : 77.65%
+E@120	OA: 81.75	mAcc: 78.31
+
+[04/20 15:35:50] ScanObjectNNHardest INFO: epoch:120, testing time: 528.49786901474, epochs: 115, ave time:4.595633643606435
+[04/20 15:35:50] ScanObjectNNHardest INFO: Epoch 120 LR 0.000771 train_oa 96.65, val_oa 81.75, best val oa 81.75
+[04/20 15:35:50] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 15:36:40] ScanObjectNNHardest INFO: epoch:121, training time: 5690.4566378593445, epochs: 116, ave time:49.055660671201245
+[04/20 15:36:45] ScanObjectNNHardest INFO: epoch:121, testing time: 533.2734911441803, epochs: 116, ave time:4.597185268484313
+[04/20 15:36:45] ScanObjectNNHardest INFO: Epoch 121 LR 0.000756 train_oa 96.88, val_oa 79.84, best val oa 81.75
+[04/20 15:37:33] ScanObjectNNHardest INFO: epoch:122, training time: 5738.829077720642, epochs: 117, ave time:49.0498211770995
+[04/20 15:37:38] ScanObjectNNHardest INFO: epoch:122, testing time: 538.0492746829987, epochs: 117, ave time:4.598711749427339
+[04/20 15:37:38] ScanObjectNNHardest INFO: Epoch 122 LR 0.000742 train_oa 96.76, val_oa 80.15, best val oa 81.75
+[04/20 15:38:26] ScanObjectNNHardest INFO: epoch:123, training time: 5787.252035617828, epochs: 118, ave time:49.044508776422276
+[04/20 15:38:31] ScanObjectNNHardest INFO: epoch:123, testing time: 542.8404240608215, epochs: 118, ave time:4.600342576786623
+[04/20 15:38:31] ScanObjectNNHardest INFO: Epoch 123 LR 0.000728 train_oa 96.63, val_oa 79.94, best val oa 81.75
+[04/20 15:39:21] ScanObjectNNHardest INFO: epoch:124, training time: 5836.9667382240295, epochs: 119, ave time:49.050140657344784
+[04/20 15:39:24] ScanObjectNNHardest INFO: epoch:124, testing time: 546.2547631263733, epochs: 119, ave time:4.5903761607258255
+[04/20 15:39:24] ScanObjectNNHardest INFO: Epoch 124 LR 0.000714 train_oa 96.89, val_oa 80.92, best val oa 81.75
+[04/20 15:40:14] ScanObjectNNHardest INFO: epoch:125, training time: 5886.764251470566, epochs: 120, ave time:49.05636876225471
+[04/20 15:40:19] ScanObjectNNHardest INFO: epoch:125, testing time: 551.0191016197205, epochs: 120, ave time:4.591825846831004
+[04/20 15:40:19] ScanObjectNNHardest INFO: Epoch 125 LR 0.000700 train_oa 96.94, val_oa 80.50, best val oa 81.75
+[04/20 15:41:08] ScanObjectNNHardest INFO: epoch:126, training time: 5935.1081783771515, epochs: 121, ave time:49.05048081303431
+[04/20 15:41:12] ScanObjectNNHardest INFO: epoch:126, testing time: 555.7709066867828, epochs: 121, ave time:4.593147989146965
+[04/20 15:41:12] ScanObjectNNHardest INFO: Epoch 126 LR 0.000686 train_oa 97.43, val_oa 81.23, best val oa 81.75
+[04/20 15:42:01] ScanObjectNNHardest INFO: epoch:127, training time: 5983.532486438751, epochs: 122, ave time:49.04534824949796
+[04/20 15:42:06] ScanObjectNNHardest INFO: epoch:127, testing time: 560.5244765281677, epochs: 122, ave time:4.59446292236203
+[04/20 15:42:06] ScanObjectNNHardest INFO: Epoch 127 LR 0.000673 train_oa 97.05, val_oa 79.63, best val oa 81.75
+[04/20 15:42:55] ScanObjectNNHardest INFO: epoch:128, training time: 6033.245377779007, epochs: 123, ave time:49.05077542909762
+[04/20 15:43:00] ScanObjectNNHardest INFO: epoch:128, testing time: 565.2946131229401, epochs: 123, ave time:4.595891163601139
+[04/20 15:43:00] ScanObjectNNHardest INFO: Epoch 128 LR 0.000659 train_oa 97.28, val_oa 79.60, best val oa 81.75
+[04/20 15:43:49] ScanObjectNNHardest INFO: epoch:129, training time: 6081.5791888237, epochs: 124, ave time:49.04499345825565
+[04/20 15:43:53] ScanObjectNNHardest INFO: epoch:129, testing time: 570.0350494384766, epochs: 124, ave time:4.597056850310294
+[04/20 15:43:53] ScanObjectNNHardest INFO: Epoch 129 LR 0.000646 train_oa 97.40, val_oa 80.53, best val oa 81.75
+[04/20 15:44:42] ScanObjectNNHardest INFO: epoch:130, training time: 6129.947858572006, epochs: 125, ave time:49.03958286857605
+[04/20 15:44:47] ScanObjectNNHardest INFO: epoch:130, testing time: 574.7785999774933, epochs: 125, ave time:4.598228799819946
+[04/20 15:44:47] ScanObjectNNHardest INFO: Epoch 130 LR 0.000632 train_oa 97.45, val_oa 80.74, best val oa 81.75
+[04/20 15:45:37] ScanObjectNNHardest INFO: epoch:131, training time: 6179.738274335861, epochs: 126, ave time:49.045541859808424
+[04/20 15:45:40] ScanObjectNNHardest INFO: epoch:131, testing time: 578.1562218666077, epochs: 126, ave time:4.588541443385775
+[04/20 15:45:40] ScanObjectNNHardest INFO: Epoch 131 LR 0.000619 train_oa 97.18, val_oa 80.29, best val oa 81.75
+[04/20 15:46:30] ScanObjectNNHardest INFO: epoch:132, training time: 6229.328565359116, epochs: 127, ave time:49.049831223300124
+[04/20 15:46:34] ScanObjectNNHardest INFO: epoch:132, testing time: 582.9537234306335, epochs: 127, ave time:4.590186798666406
+[04/20 15:46:34] ScanObjectNNHardest INFO: Epoch 132 LR 0.000605 train_oa 97.45, val_oa 80.64, best val oa 81.75
+[04/20 15:47:23] ScanObjectNNHardest INFO: epoch:133, training time: 6277.83210849762, epochs: 128, ave time:49.04556334763765
+[04/20 15:47:28] ScanObjectNNHardest INFO: epoch:133, testing time: 587.7041959762573, epochs: 128, ave time:4.59143903106451
+[04/20 15:47:28] ScanObjectNNHardest INFO: Epoch 133 LR 0.000592 train_oa 97.59, val_oa 79.70, best val oa 81.75
+[04/20 15:48:16] ScanObjectNNHardest INFO: epoch:134, training time: 6326.209453344345, epochs: 129, ave time:49.04038335925849
+[04/20 15:48:21] ScanObjectNNHardest INFO: epoch:134, testing time: 592.4518280029297, epochs: 129, ave time:4.5926498294800755
+[04/20 15:48:21] ScanObjectNNHardest INFO: Epoch 134 LR 0.000579 train_oa 97.45, val_oa 80.22, best val oa 81.75
+[04/20 15:49:11] ScanObjectNNHardest INFO: epoch:135, training time: 6375.944013834, epochs: 130, ave time:49.04572318333846
+[04/20 15:49:14] ScanObjectNNHardest INFO: epoch:135, testing time: 595.831090927124, epochs: 130, ave time:4.5833160840548
+[04/20 15:49:14] ScanObjectNNHardest INFO: Epoch 135 LR 0.000566 train_oa 97.74, val_oa 80.67, best val oa 81.75
+[04/20 15:50:04] ScanObjectNNHardest INFO: epoch:136, training time: 6425.7792065143585, epochs: 131, ave time:49.05174966804854
+[04/20 15:50:09] ScanObjectNNHardest INFO: epoch:136, testing time: 600.5868227481842, epochs: 131, ave time:4.584632234718963
+[04/20 15:50:09] ScanObjectNNHardest INFO: Epoch 136 LR 0.000554 train_oa 97.78, val_oa 81.02, best val oa 81.75
+[04/20 15:50:57] ScanObjectNNHardest INFO: epoch:137, training time: 6474.027734518051, epochs: 132, ave time:49.04566465543978
+[04/20 15:51:02] ScanObjectNNHardest INFO: epoch:137, testing time: 605.3461475372314, epochs: 132, ave time:4.585955663160845
+[04/20 15:51:02] ScanObjectNNHardest INFO: Epoch 137 LR 0.000541 train_oa 97.88, val_oa 80.19, best val oa 81.75
+[04/20 15:51:51] ScanObjectNNHardest INFO: epoch:138, training time: 6522.496498346329, epochs: 133, ave time:49.041327055235556
+[04/20 15:51:55] ScanObjectNNHardest INFO: epoch:138, testing time: 610.1167941093445, epochs: 133, ave time:4.587344316611612
+[04/20 15:51:55] ScanObjectNNHardest INFO: Epoch 138 LR 0.000528 train_oa 97.82, val_oa 80.78, best val oa 81.75
+[04/20 15:52:45] ScanObjectNNHardest INFO: epoch:139, training time: 6572.381474971771, epochs: 134, ave time:49.04762294755053
+[04/20 15:52:50] ScanObjectNNHardest INFO: Find a better ckpt @E139
+[04/20 15:52:50] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 60.24%
+bin       : 89.45%
+box       : 38.35%
+cabinet   : 81.99%
+chair     : 92.82%
+desk      : 60.00%
+display   : 81.86%
+door      : 93.81%
+shelf     : 93.36%
+table     : 72.96%
+bed       : 75.45%
+pillow    : 85.71%
+sink      : 79.17%
+sofa      : 93.81%
+toilet    : 82.35%
+E@139	OA: 81.78	mAcc: 78.76
+
+[04/20 15:52:50] ScanObjectNNHardest INFO: epoch:139, testing time: 614.9208641052246, epochs: 134, ave time:4.588961672427049
+[04/20 15:52:50] ScanObjectNNHardest INFO: Epoch 139 LR 0.000516 train_oa 97.67, val_oa 81.78, best val oa 81.78
+[04/20 15:52:51] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 15:53:39] ScanObjectNNHardest INFO: epoch:140, training time: 6620.8147394657135, epochs: 135, ave time:49.04307214419047
+[04/20 15:53:44] ScanObjectNNHardest INFO: epoch:140, testing time: 619.6816980838776, epochs: 135, ave time:4.590234800621316
+[04/20 15:53:44] ScanObjectNNHardest INFO: Epoch 140 LR 0.000504 train_oa 98.01, val_oa 81.19, best val oa 81.78
+[04/20 15:54:32] ScanObjectNNHardest INFO: epoch:141, training time: 6669.164026737213, epochs: 136, ave time:49.03797078483245
+[04/20 15:54:37] ScanObjectNNHardest INFO: epoch:141, testing time: 624.4616525173187, epochs: 136, ave time:4.5916297979214615
+[04/20 15:54:37] ScanObjectNNHardest INFO: Epoch 141 LR 0.000492 train_oa 98.25, val_oa 80.33, best val oa 81.78
+[04/20 15:55:27] ScanObjectNNHardest INFO: epoch:142, training time: 6718.893209695816, epochs: 137, ave time:49.04301612916654
+[04/20 15:55:30] ScanObjectNNHardest INFO: epoch:142, testing time: 627.8428666591644, epochs: 137, ave time:4.582794647147185
+[04/20 15:55:30] ScanObjectNNHardest INFO: Epoch 142 LR 0.000480 train_oa 98.15, val_oa 81.26, best val oa 81.78
+[04/20 15:56:20] ScanObjectNNHardest INFO: epoch:143, training time: 6768.709580898285, epochs: 138, ave time:49.04862015143685
+[04/20 15:56:25] ScanObjectNNHardest INFO: epoch:143, testing time: 632.5842852592468, epochs: 138, ave time:4.583944096081499
+[04/20 15:56:25] ScanObjectNNHardest INFO: Epoch 143 LR 0.000468 train_oa 98.04, val_oa 80.57, best val oa 81.78
+[04/20 15:57:13] ScanObjectNNHardest INFO: epoch:144, training time: 6817.119123220444, epochs: 139, ave time:49.044022469211825
+[04/20 15:57:18] ScanObjectNNHardest INFO: epoch:144, testing time: 637.3533453941345, epochs: 139, ave time:4.585275866144853
+[04/20 15:57:18] ScanObjectNNHardest INFO: Epoch 144 LR 0.000456 train_oa 98.30, val_oa 81.68, best val oa 81.78
+[04/20 15:58:07] ScanObjectNNHardest INFO: epoch:145, training time: 6865.5697457790375, epochs: 140, ave time:49.039783898421696
+[04/20 15:58:12] ScanObjectNNHardest INFO: epoch:145, testing time: 642.1075387001038, epochs: 140, ave time:4.5864824192864555
+[04/20 15:58:12] ScanObjectNNHardest INFO: Epoch 145 LR 0.000444 train_oa 98.06, val_oa 81.23, best val oa 81.78
+[04/20 15:59:01] ScanObjectNNHardest INFO: epoch:146, training time: 6915.438421487808, epochs: 141, ave time:49.04566256374332
+[04/20 15:59:05] ScanObjectNNHardest INFO: epoch:146, testing time: 645.5006966590881, epochs: 141, ave time:4.5780191252417595
+[04/20 15:59:05] ScanObjectNNHardest INFO: Epoch 146 LR 0.000433 train_oa 97.89, val_oa 81.12, best val oa 81.78
+[04/20 15:59:55] ScanObjectNNHardest INFO: epoch:147, training time: 6965.264011859894, epochs: 142, ave time:49.05115501309784
+[04/20 16:00:00] ScanObjectNNHardest INFO: epoch:147, testing time: 650.257976770401, epochs: 142, ave time:4.57928152655212
+[04/20 16:00:00] ScanObjectNNHardest INFO: Epoch 147 LR 0.000422 train_oa 98.35, val_oa 81.44, best val oa 81.78
+[04/20 16:00:48] ScanObjectNNHardest INFO: epoch:148, training time: 7013.63467168808, epochs: 143, ave time:49.046396305511045
+[04/20 16:00:53] ScanObjectNNHardest INFO: Find a better ckpt @E148
+[04/20 16:00:53] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 48.19%
+bin       : 88.44%
+box       : 36.09%
+cabinet   : 86.83%
+chair     : 91.54%
+desk      : 70.67%
+display   : 84.80%
+door      : 89.52%
+shelf     : 90.87%
+table     : 72.22%
+bed       : 76.36%
+pillow    : 84.76%
+sink      : 83.33%
+sofa      : 91.90%
+toilet    : 90.59%
+E@148	OA: 82.17	mAcc: 79.08
+
+[04/20 16:00:53] ScanObjectNNHardest INFO: epoch:148, testing time: 655.0305144786835, epochs: 143, ave time:4.580632968382402
+[04/20 16:00:53] ScanObjectNNHardest INFO: Epoch 148 LR 0.000411 train_oa 98.40, val_oa 82.17, best val oa 82.17
+[04/20 16:00:53] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 16:01:42] ScanObjectNNHardest INFO: epoch:149, training time: 7062.539449453354, epochs: 144, ave time:49.04541284342607
+[04/20 16:01:47] ScanObjectNNHardest INFO: Find a better ckpt @E149
+[04/20 16:01:47] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 55.42%
+bin       : 88.94%
+box       : 51.88%
+cabinet   : 86.02%
+chair     : 92.56%
+desk      : 66.67%
+display   : 88.24%
+door      : 91.90%
+shelf     : 80.50%
+table     : 78.89%
+bed       : 73.64%
+pillow    : 79.05%
+sink      : 80.00%
+sofa      : 90.48%
+toilet    : 87.06%
+E@149	OA: 82.48	mAcc: 79.42
+
+[04/20 16:01:47] ScanObjectNNHardest INFO: epoch:149, testing time: 659.8385419845581, epochs: 144, ave time:4.5822120971149864
+[04/20 16:01:47] ScanObjectNNHardest INFO: Epoch 149 LR 0.000400 train_oa 98.30, val_oa 82.48, best val oa 82.48
+[04/20 16:01:47] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 16:02:37] ScanObjectNNHardest INFO: epoch:150, training time: 7112.294855833054, epochs: 145, ave time:49.05030935057278
+[04/20 16:02:40] ScanObjectNNHardest INFO: epoch:150, testing time: 663.2254333496094, epochs: 145, ave time:4.573968505859375
+[04/20 16:02:40] ScanObjectNNHardest INFO: Epoch 150 LR 0.000389 train_oa 98.51, val_oa 82.30, best val oa 82.48
+[04/20 16:03:30] ScanObjectNNHardest INFO: epoch:151, training time: 7162.061853170395, epochs: 146, ave time:49.05521817239997
+[04/20 16:03:35] ScanObjectNNHardest INFO: epoch:151, testing time: 668.0011842250824, epochs: 146, ave time:4.575350576884126
+[04/20 16:03:35] ScanObjectNNHardest INFO: Epoch 151 LR 0.000378 train_oa 98.79, val_oa 81.23, best val oa 82.48
+[04/20 16:04:23] ScanObjectNNHardest INFO: epoch:152, training time: 7210.441586732864, epochs: 147, ave time:49.05062303899908
+[04/20 16:04:28] ScanObjectNNHardest INFO: epoch:152, testing time: 672.7592585086823, epochs: 147, ave time:4.576593595297158
+[04/20 16:04:28] ScanObjectNNHardest INFO: Epoch 152 LR 0.000368 train_oa 98.49, val_oa 81.23, best val oa 82.48
+[04/20 16:05:17] ScanObjectNNHardest INFO: epoch:153, training time: 7258.943082809448, epochs: 148, ave time:49.04691272168546
+[04/20 16:05:21] ScanObjectNNHardest INFO: epoch:153, testing time: 677.5089719295502, epochs: 148, ave time:4.577763323848312
+[04/20 16:05:21] ScanObjectNNHardest INFO: Epoch 153 LR 0.000357 train_oa 98.53, val_oa 82.34, best val oa 82.48
+[04/20 16:06:11] ScanObjectNNHardest INFO: epoch:154, training time: 7308.803017377853, epochs: 149, ave time:49.05236924414667
+[04/20 16:06:16] ScanObjectNNHardest INFO: epoch:154, testing time: 682.2912368774414, epochs: 149, ave time:4.579135817969405
+[04/20 16:06:16] ScanObjectNNHardest INFO: Epoch 154 LR 0.000347 train_oa 98.49, val_oa 82.20, best val oa 82.48
+[04/20 16:07:05] ScanObjectNNHardest INFO: epoch:155, training time: 7357.228338956833, epochs: 150, ave time:49.048188926378884
+[04/20 16:07:09] ScanObjectNNHardest INFO: Find a better ckpt @E155
+[04/20 16:07:09] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 63.86%
+bin       : 89.45%
+box       : 53.38%
+cabinet   : 82.53%
+chair     : 93.33%
+desk      : 63.33%
+display   : 84.80%
+door      : 95.24%
+shelf     : 85.06%
+table     : 76.67%
+bed       : 81.82%
+pillow    : 82.86%
+sink      : 80.83%
+sofa      : 90.95%
+toilet    : 87.06%
+E@155	OA: 83.00	mAcc: 80.74
+
+[04/20 16:07:09] ScanObjectNNHardest INFO: epoch:155, testing time: 687.0850026607513, epochs: 150, ave time:4.580566684405009
+[04/20 16:07:09] ScanObjectNNHardest INFO: Epoch 155 LR 0.000337 train_oa 98.53, val_oa 83.00, best val oa 83.00
+[04/20 16:07:10] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 16:07:58] ScanObjectNNHardest INFO: epoch:156, training time: 7405.548705101013, epochs: 151, ave time:49.04336890795373
+[04/20 16:08:03] ScanObjectNNHardest INFO: epoch:156, testing time: 691.8394465446472, epochs: 151, ave time:4.581718189037399
+[04/20 16:08:03] ScanObjectNNHardest INFO: Epoch 156 LR 0.000328 train_oa 98.82, val_oa 82.37, best val oa 83.00
+[04/20 16:08:53] ScanObjectNNHardest INFO: epoch:157, training time: 7455.318774938583, epochs: 152, ave time:49.04814983512226
+[04/20 16:08:56] ScanObjectNNHardest INFO: epoch:157, testing time: 695.2076272964478, epochs: 152, ave time:4.573734390108209
+[04/20 16:08:56] ScanObjectNNHardest INFO: Epoch 157 LR 0.000318 train_oa 98.75, val_oa 82.41, best val oa 83.00
+[04/20 16:09:46] ScanObjectNNHardest INFO: epoch:158, training time: 7505.167321443558, epochs: 153, ave time:49.05338118590561
+[04/20 16:09:51] ScanObjectNNHardest INFO: epoch:158, testing time: 699.9782209396362, epochs: 153, ave time:4.575021051893048
+[04/20 16:09:51] ScanObjectNNHardest INFO: Epoch 158 LR 0.000309 train_oa 98.87, val_oa 82.48, best val oa 83.00
+[04/20 16:10:39] ScanObjectNNHardest INFO: epoch:159, training time: 7553.5228452682495, epochs: 154, ave time:49.048849644599024
+[04/20 16:10:44] ScanObjectNNHardest INFO: epoch:159, testing time: 704.7374875545502, epochs: 154, ave time:4.576217451652923
+[04/20 16:10:44] ScanObjectNNHardest INFO: Epoch 159 LR 0.000299 train_oa 98.90, val_oa 82.20, best val oa 83.00
+[04/20 16:11:32] ScanObjectNNHardest INFO: epoch:160, training time: 7601.916590213776, epochs: 155, ave time:49.044623162669524
+[04/20 16:11:37] ScanObjectNNHardest INFO: epoch:160, testing time: 709.4868738651276, epochs: 155, ave time:4.577334670097597
+[04/20 16:11:37] ScanObjectNNHardest INFO: Epoch 160 LR 0.000290 train_oa 99.02, val_oa 82.17, best val oa 83.00
+[04/20 16:12:27] ScanObjectNNHardest INFO: epoch:161, training time: 7651.746641397476, epochs: 156, ave time:49.04965795767613
+[04/20 16:12:31] ScanObjectNNHardest INFO: epoch:161, testing time: 712.8550415039062, epochs: 156, ave time:4.569583599384014
+[04/20 16:12:31] ScanObjectNNHardest INFO: Epoch 161 LR 0.000281 train_oa 98.90, val_oa 81.61, best val oa 83.00
+[04/20 16:13:20] ScanObjectNNHardest INFO: epoch:162, training time: 7701.517823457718, epochs: 157, ave time:49.05425365259693
+[04/20 16:13:25] ScanObjectNNHardest INFO: epoch:162, testing time: 717.6103496551514, epochs: 157, ave time:4.570766558313066
+[04/20 16:13:25] ScanObjectNNHardest INFO: Epoch 162 LR 0.000273 train_oa 98.95, val_oa 82.06, best val oa 83.00
+[04/20 16:14:14] ScanObjectNNHardest INFO: epoch:163, training time: 7749.923304319382, epochs: 158, ave time:49.050147495692286
+[04/20 16:14:18] ScanObjectNNHardest INFO: epoch:163, testing time: 722.3714141845703, epochs: 158, ave time:4.571970975851711
+[04/20 16:14:18] ScanObjectNNHardest INFO: Epoch 163 LR 0.000264 train_oa 98.94, val_oa 81.58, best val oa 83.00
+[04/20 16:15:07] ScanObjectNNHardest INFO: epoch:164, training time: 7798.413168668747, epochs: 159, ave time:49.04662370231917
+[04/20 16:15:12] ScanObjectNNHardest INFO: epoch:164, testing time: 727.1341645717621, epochs: 159, ave time:4.573170846363284
+[04/20 16:15:12] ScanObjectNNHardest INFO: Epoch 164 LR 0.000256 train_oa 99.06, val_oa 82.44, best val oa 83.00
+[04/20 16:16:02] ScanObjectNNHardest INFO: epoch:165, training time: 7848.321116685867, epochs: 160, ave time:49.05200697928667
+[04/20 16:16:07] ScanObjectNNHardest INFO: epoch:165, testing time: 731.8884899616241, epochs: 160, ave time:4.574303062260151
+[04/20 16:16:07] ScanObjectNNHardest INFO: Epoch 165 LR 0.000248 train_oa 98.91, val_oa 82.96, best val oa 83.00
+[04/20 16:16:55] ScanObjectNNHardest INFO: epoch:166, training time: 7896.659649133682, epochs: 161, ave time:49.04757546045765
+[04/20 16:17:00] ScanObjectNNHardest INFO: epoch:166, testing time: 736.6484546661377, epochs: 161, ave time:4.575456240162346
+[04/20 16:17:00] ScanObjectNNHardest INFO: Epoch 166 LR 0.000240 train_oa 99.07, val_oa 82.30, best val oa 83.00
+[04/20 16:17:48] ScanObjectNNHardest INFO: epoch:167, training time: 7945.047411441803, epochs: 162, ave time:49.04350253976422
+[04/20 16:17:53] ScanObjectNNHardest INFO: epoch:167, testing time: 741.4144339561462, epochs: 162, ave time:4.576632308371273
+[04/20 16:17:53] ScanObjectNNHardest INFO: Epoch 167 LR 0.000232 train_oa 99.15, val_oa 82.44, best val oa 83.00
+[04/20 16:18:43] ScanObjectNNHardest INFO: epoch:168, training time: 7994.864681482315, epochs: 163, ave time:49.048249579646104
+[04/20 16:18:46] ScanObjectNNHardest INFO: epoch:168, testing time: 744.7051329612732, epochs: 163, ave time:4.568743147001676
+[04/20 16:18:46] ScanObjectNNHardest INFO: Epoch 168 LR 0.000225 train_oa 99.15, val_oa 82.37, best val oa 83.00
+[04/20 16:19:36] ScanObjectNNHardest INFO: epoch:169, training time: 8044.6792504787445, epochs: 164, ave time:49.05292225901673
+[04/20 16:19:41] ScanObjectNNHardest INFO: Find a better ckpt @E169
+[04/20 16:19:41] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 67.47%
+bin       : 88.44%
+box       : 41.35%
+cabinet   : 84.14%
+chair     : 92.82%
+desk      : 69.33%
+display   : 87.75%
+door      : 92.38%
+shelf     : 90.87%
+table     : 71.48%
+bed       : 82.73%
+pillow    : 82.86%
+sink      : 80.83%
+sofa      : 92.38%
+toilet    : 92.94%
+E@169	OA: 83.24	mAcc: 81.19
+
+[04/20 16:19:41] ScanObjectNNHardest INFO: epoch:169, testing time: 749.483508348465, epochs: 164, ave time:4.570021392368689
+[04/20 16:19:41] ScanObjectNNHardest INFO: Epoch 169 LR 0.000218 train_oa 99.03, val_oa 83.24, best val oa 83.24
+[04/20 16:19:41] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 16:20:30] ScanObjectNNHardest INFO: epoch:170, training time: 8093.032276391983, epochs: 165, ave time:49.048680462981714
+[04/20 16:20:34] ScanObjectNNHardest INFO: epoch:170, testing time: 754.2666826248169, epochs: 165, ave time:4.571313228029194
+[04/20 16:20:34] ScanObjectNNHardest INFO: Epoch 170 LR 0.000210 train_oa 99.19, val_oa 82.82, best val oa 83.24
+[04/20 16:21:23] ScanObjectNNHardest INFO: epoch:171, training time: 8141.429507255554, epochs: 166, ave time:49.04475606780454
+[04/20 16:21:28] ScanObjectNNHardest INFO: epoch:171, testing time: 759.0652976036072, epochs: 166, ave time:4.572682515684381
+[04/20 16:21:28] ScanObjectNNHardest INFO: Epoch 171 LR 0.000204 train_oa 99.17, val_oa 82.79, best val oa 83.24
+[04/20 16:22:18] ScanObjectNNHardest INFO: epoch:172, training time: 8191.20706820488, epochs: 167, ave time:49.04914412098731
+[04/20 16:22:21] ScanObjectNNHardest INFO: Find a better ckpt @E172
+[04/20 16:22:21] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 65.06%
+bin       : 87.94%
+box       : 41.35%
+cabinet   : 84.68%
+chair     : 93.33%
+desk      : 73.33%
+display   : 86.27%
+door      : 95.71%
+shelf     : 91.70%
+table     : 72.96%
+bed       : 77.27%
+pillow    : 85.71%
+sink      : 77.50%
+sofa      : 92.38%
+toilet    : 87.06%
+E@172	OA: 83.41	mAcc: 80.82
+
+[04/20 16:22:21] ScanObjectNNHardest INFO: epoch:172, testing time: 762.3908989429474, epochs: 167, ave time:4.565214963730224
+[04/20 16:22:21] ScanObjectNNHardest INFO: Epoch 172 LR 0.000197 train_oa 99.15, val_oa 83.41, best val oa 83.41
+[04/20 16:22:21] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 16:23:11] ScanObjectNNHardest INFO: epoch:173, training time: 8240.96982884407, epochs: 168, ave time:49.05339183835756
+[04/20 16:23:16] ScanObjectNNHardest INFO: epoch:173, testing time: 767.155036687851, epochs: 168, ave time:4.566399027903874
+[04/20 16:23:16] ScanObjectNNHardest INFO: Epoch 173 LR 0.000190 train_oa 99.16, val_oa 83.10, best val oa 83.41
+[04/20 16:24:04] ScanObjectNNHardest INFO: epoch:174, training time: 8289.45669221878, epochs: 169, ave time:49.0500395989277
+[04/20 16:24:09] ScanObjectNNHardest INFO: epoch:174, testing time: 771.9359476566315, epochs: 169, ave time:4.56766832932918
+[04/20 16:24:09] ScanObjectNNHardest INFO: Epoch 174 LR 0.000184 train_oa 99.23, val_oa 83.21, best val oa 83.41
+[04/20 16:24:57] ScanObjectNNHardest INFO: epoch:175, training time: 8337.810888528824, epochs: 170, ave time:49.045946403110726
+[04/20 16:25:02] ScanObjectNNHardest INFO: epoch:175, testing time: 776.7117731571198, epochs: 170, ave time:4.568892783277175
+[04/20 16:25:02] ScanObjectNNHardest INFO: Epoch 175 LR 0.000178 train_oa 99.10, val_oa 83.31, best val oa 83.41
+[04/20 16:25:52] ScanObjectNNHardest INFO: epoch:176, training time: 8387.62153339386, epochs: 171, ave time:49.050418323940704
+[04/20 16:25:57] ScanObjectNNHardest INFO: epoch:176, testing time: 781.4884524345398, epochs: 171, ave time:4.570107908973917
+[04/20 16:25:57] ScanObjectNNHardest INFO: Epoch 176 LR 0.000172 train_oa 99.25, val_oa 82.93, best val oa 83.41
+[04/20 16:26:45] ScanObjectNNHardest INFO: epoch:177, training time: 8435.948306798935, epochs: 172, ave time:49.04621108604032
+[04/20 16:26:50] ScanObjectNNHardest INFO: epoch:177, testing time: 786.267678976059, epochs: 172, ave time:4.571323714977087
+[04/20 16:26:50] ScanObjectNNHardest INFO: Epoch 177 LR 0.000167 train_oa 99.53, val_oa 83.17, best val oa 83.41
+[04/20 16:27:39] ScanObjectNNHardest INFO: epoch:178, training time: 8484.423613786697, epochs: 173, ave time:49.04291106235085
+[04/20 16:27:44] ScanObjectNNHardest INFO: Find a better ckpt @E178
+[04/20 16:27:44] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 60.24%
+bin       : 84.42%
+box       : 39.10%
+cabinet   : 88.17%
+chair     : 94.87%
+desk      : 70.67%
+display   : 84.31%
+door      : 93.33%
+shelf     : 90.04%
+table     : 73.70%
+bed       : 80.91%
+pillow    : 88.57%
+sink      : 81.67%
+sofa      : 92.38%
+toilet    : 85.88%
+E@178	OA: 83.45	mAcc: 80.55
+
+[04/20 16:27:44] ScanObjectNNHardest INFO: epoch:178, testing time: 791.0399262905121, epochs: 173, ave time:4.572485123066544
+[04/20 16:27:44] ScanObjectNNHardest INFO: Epoch 178 LR 0.000161 train_oa 99.32, val_oa 83.45, best val oa 83.45
+[04/20 16:27:44] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 16:28:32] ScanObjectNNHardest INFO: epoch:179, training time: 8532.829858064651, epochs: 174, ave time:49.03925205784282
+[04/20 16:28:37] ScanObjectNNHardest INFO: epoch:179, testing time: 795.8241157531738, epochs: 174, ave time:4.573701814673413
+[04/20 16:28:37] ScanObjectNNHardest INFO: Epoch 179 LR 0.000156 train_oa 99.32, val_oa 83.41, best val oa 83.45
+[04/20 16:29:27] ScanObjectNNHardest INFO: epoch:180, training time: 8582.677589893341, epochs: 175, ave time:49.04387194224766
+[04/20 16:29:32] ScanObjectNNHardest INFO: epoch:180, testing time: 800.5981466770172, epochs: 175, ave time:4.574846552440098
+[04/20 16:29:32] ScanObjectNNHardest INFO: Epoch 180 LR 0.000151 train_oa 99.34, val_oa 82.93, best val oa 83.45
+[04/20 16:30:20] ScanObjectNNHardest INFO: epoch:181, training time: 8630.963616371155, epochs: 176, ave time:49.039566002108835
+[04/20 16:30:25] ScanObjectNNHardest INFO: Find a better ckpt @E181
+[04/20 16:30:25] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 53.01%
+bin       : 87.44%
+box       : 46.62%
+cabinet   : 87.90%
+chair     : 93.59%
+desk      : 72.00%
+display   : 85.29%
+door      : 94.29%
+shelf     : 92.12%
+table     : 73.70%
+bed       : 80.00%
+pillow    : 80.00%
+sink      : 80.00%
+sofa      : 93.33%
+toilet    : 85.88%
+E@181	OA: 83.62	mAcc: 80.34
+
+[04/20 16:30:25] ScanObjectNNHardest INFO: epoch:181, testing time: 805.4010143280029, epochs: 176, ave time:4.576142126863653
+[04/20 16:30:25] ScanObjectNNHardest INFO: Epoch 181 LR 0.000146 train_oa 99.42, val_oa 83.62, best val oa 83.62
+[04/20 16:30:25] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 16:31:13] ScanObjectNNHardest INFO: epoch:182, training time: 8679.34775185585, epochs: 177, ave time:49.03586300483531
+[04/20 16:31:18] ScanObjectNNHardest INFO: epoch:182, testing time: 810.1958813667297, epochs: 177, ave time:4.577377860828982
+[04/20 16:31:18] ScanObjectNNHardest INFO: Epoch 182 LR 0.000142 train_oa 99.44, val_oa 82.79, best val oa 83.62
+[04/20 16:32:08] ScanObjectNNHardest INFO: epoch:183, training time: 8729.176806926727, epochs: 178, ave time:49.040319140037795
+[04/20 16:32:12] ScanObjectNNHardest INFO: epoch:183, testing time: 813.5222008228302, epochs: 178, ave time:4.570349442824889
+[04/20 16:32:12] ScanObjectNNHardest INFO: Epoch 183 LR 0.000138 train_oa 99.32, val_oa 82.89, best val oa 83.62
+[04/20 16:33:01] ScanObjectNNHardest INFO: epoch:184, training time: 8779.036972522736, epochs: 179, ave time:49.044899287836515
+[04/20 16:33:06] ScanObjectNNHardest INFO: epoch:184, testing time: 818.2912003993988, epochs: 179, ave time:4.571459220108373
+[04/20 16:33:06] ScanObjectNNHardest INFO: Epoch 184 LR 0.000134 train_oa 99.41, val_oa 82.96, best val oa 83.62
+[04/20 16:33:55] ScanObjectNNHardest INFO: epoch:185, training time: 8827.414277076721, epochs: 180, ave time:49.041190428204004
+[04/20 16:34:00] ScanObjectNNHardest INFO: epoch:185, testing time: 823.0731081962585, epochs: 180, ave time:4.572628378868103
+[04/20 16:34:00] ScanObjectNNHardest INFO: Epoch 185 LR 0.000130 train_oa 99.43, val_oa 83.03, best val oa 83.62
+[04/20 16:34:48] ScanObjectNNHardest INFO: epoch:186, training time: 8875.844638824463, epochs: 181, ave time:49.037815684113056
+[04/20 16:34:53] ScanObjectNNHardest INFO: epoch:186, testing time: 827.8647055625916, epochs: 181, ave time:4.573838152279511
+[04/20 16:34:53] ScanObjectNNHardest INFO: Epoch 186 LR 0.000126 train_oa 99.51, val_oa 83.00, best val oa 83.62
+[04/20 16:35:44] ScanObjectNNHardest INFO: epoch:187, training time: 8926.482450962067, epochs: 182, ave time:49.04660687341795
+[04/20 16:35:47] ScanObjectNNHardest INFO: epoch:187, testing time: 831.3557798862457, epochs: 182, ave time:4.567888900473878
+[04/20 16:35:47] ScanObjectNNHardest INFO: Epoch 187 LR 0.000123 train_oa 99.56, val_oa 83.21, best val oa 83.62
+[04/20 16:36:38] ScanObjectNNHardest INFO: epoch:188, training time: 8976.863245010376, epochs: 183, ave time:49.0538975137179
+[04/20 16:36:42] ScanObjectNNHardest INFO: epoch:188, testing time: 836.1296608448029, epochs: 183, ave time:4.569014540135535
+[04/20 16:36:42] ScanObjectNNHardest INFO: Epoch 188 LR 0.000120 train_oa 99.52, val_oa 83.10, best val oa 83.62
+[04/20 16:37:31] ScanObjectNNHardest INFO: epoch:189, training time: 9025.248458623886, epochs: 184, ave time:49.05026336208634
+[04/20 16:37:36] ScanObjectNNHardest INFO: epoch:189, testing time: 840.9126420021057, epochs: 184, ave time:4.570177402185357
+[04/20 16:37:36] ScanObjectNNHardest INFO: Epoch 189 LR 0.000117 train_oa 99.37, val_oa 82.89, best val oa 83.62
+[04/20 16:38:24] ScanObjectNNHardest INFO: epoch:190, training time: 9073.697961330414, epochs: 185, ave time:49.047016007191424
+[04/20 16:38:29] ScanObjectNNHardest INFO: epoch:190, testing time: 845.6943795681, epochs: 185, ave time:4.571320970638379
+[04/20 16:38:29] ScanObjectNNHardest INFO: Epoch 190 LR 0.000114 train_oa 99.48, val_oa 82.58, best val oa 83.62
+[04/20 16:39:19] ScanObjectNNHardest INFO: epoch:191, training time: 9123.56799697876, epochs: 186, ave time:49.051440843971825
+[04/20 16:39:22] ScanObjectNNHardest INFO: epoch:191, testing time: 849.0553689002991, epochs: 186, ave time:4.5648138112919305
+[04/20 16:39:22] ScanObjectNNHardest INFO: Epoch 191 LR 0.000112 train_oa 99.51, val_oa 83.10, best val oa 83.62
+[04/20 16:40:12] ScanObjectNNHardest INFO: epoch:192, training time: 9173.486460924149, epochs: 187, ave time:49.05607733114518
+[04/20 16:40:17] ScanObjectNNHardest INFO: epoch:192, testing time: 853.8691520690918, epochs: 187, ave time:4.566145198230437
+[04/20 16:40:17] ScanObjectNNHardest INFO: Epoch 192 LR 0.000109 train_oa 99.58, val_oa 82.89, best val oa 83.62
+[04/20 16:41:06] ScanObjectNNHardest INFO: epoch:193, training time: 9221.959357261658, epochs: 188, ave time:49.052975304583285
+[04/20 16:41:11] ScanObjectNNHardest INFO: epoch:193, testing time: 858.6540644168854, epochs: 188, ave time:4.567308853281305
+[04/20 16:41:11] ScanObjectNNHardest INFO: Epoch 193 LR 0.000107 train_oa 99.42, val_oa 82.76, best val oa 83.62
+[04/20 16:41:59] ScanObjectNNHardest INFO: epoch:194, training time: 9270.291182756424, epochs: 189, ave time:49.04915969712393
+[04/20 16:42:04] ScanObjectNNHardest INFO: epoch:194, testing time: 863.4366211891174, epochs: 189, ave time:4.568447731159352
+[04/20 16:42:04] ScanObjectNNHardest INFO: Epoch 194 LR 0.000106 train_oa 99.56, val_oa 83.24, best val oa 83.62
+[04/20 16:42:54] ScanObjectNNHardest INFO: epoch:195, training time: 9320.130723714828, epochs: 190, ave time:49.053319598499094
+[04/20 16:42:59] ScanObjectNNHardest INFO: epoch:195, testing time: 868.2319815158844, epochs: 190, ave time:4.569642007978339
+[04/20 16:42:59] ScanObjectNNHardest INFO: Epoch 195 LR 0.000104 train_oa 99.51, val_oa 83.14, best val oa 83.62
+[04/20 16:43:47] ScanObjectNNHardest INFO: epoch:196, training time: 9368.580014944077, epochs: 191, ave time:49.050157146304066
+[04/20 16:43:52] ScanObjectNNHardest INFO: epoch:196, testing time: 872.9907207489014, epochs: 191, ave time:4.570632045805766
+[04/20 16:43:52] ScanObjectNNHardest INFO: Epoch 196 LR 0.000103 train_oa 99.63, val_oa 83.14, best val oa 83.62
+[04/20 16:44:40] ScanObjectNNHardest INFO: epoch:197, training time: 9417.022449016571, epochs: 192, ave time:49.04699192196131
+[04/20 16:44:45] ScanObjectNNHardest INFO: Find a better ckpt @E197
+[04/20 16:44:45] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 62.65%
+bin       : 82.41%
+box       : 51.13%
+cabinet   : 88.44%
+chair     : 94.87%
+desk      : 76.00%
+display   : 85.78%
+door      : 93.33%
+shelf     : 90.87%
+table     : 71.48%
+bed       : 81.82%
+pillow    : 81.90%
+sink      : 80.00%
+sofa      : 91.43%
+toilet    : 85.88%
+E@197	OA: 83.87	mAcc: 81.20
+
+[04/20 16:44:45] ScanObjectNNHardest INFO: epoch:197, testing time: 877.7781119346619, epochs: 192, ave time:4.5717609996596975
+[04/20 16:44:45] ScanObjectNNHardest INFO: Epoch 197 LR 0.000102 train_oa 99.63, val_oa 83.87, best val oa 83.87
+[04/20 16:44:45] ScanObjectNNHardest INFO: Found the best model and saved in log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 16:45:34] ScanObjectNNHardest INFO: epoch:198, training time: 9465.376301527023, epochs: 193, ave time:49.04340052604675
+[04/20 16:45:39] ScanObjectNNHardest INFO: epoch:198, testing time: 882.560170173645, epochs: 193, ave time:4.572850622661373
+[04/20 16:45:39] ScanObjectNNHardest INFO: Epoch 198 LR 0.000101 train_oa 99.55, val_oa 83.52, best val oa 83.87
+[04/20 16:46:29] ScanObjectNNHardest INFO: epoch:199, training time: 9515.243037700653, epochs: 194, ave time:49.04764452423017
+[04/20 16:46:33] ScanObjectNNHardest INFO: epoch:199, testing time: 887.3287494182587, epochs: 194, ave time:4.573859533083808
+[04/20 16:46:33] ScanObjectNNHardest INFO: Epoch 199 LR 0.000100 train_oa 99.43, val_oa 83.45, best val oa 83.87
+[04/20 16:47:22] ScanObjectNNHardest INFO: epoch:200, training time: 9563.591064214706, epochs: 195, ave time:49.0440567395626
+[04/20 16:47:27] ScanObjectNNHardest INFO: epoch:200, testing time: 892.1013174057007, epochs: 195, ave time:4.574878550798465
+[04/20 16:47:27] ScanObjectNNHardest INFO: Epoch 200 LR 0.000100 train_oa 99.49, val_oa 83.21, best val oa 83.87
+[04/20 16:48:15] ScanObjectNNHardest INFO: epoch:201, training time: 9611.959154129028, epochs: 196, ave time:49.040607929229736
+[04/20 16:48:20] ScanObjectNNHardest INFO: epoch:201, testing time: 896.8812308311462, epochs: 196, ave time:4.575924647097685
+[04/20 16:48:20] ScanObjectNNHardest INFO: Epoch 201 LR 0.000100 train_oa 99.53, val_oa 83.38, best val oa 83.87
+[04/20 16:49:08] ScanObjectNNHardest INFO: epoch:202, training time: 9660.347915649414, epochs: 197, ave time:49.037299064210224
+[04/20 16:49:13] ScanObjectNNHardest INFO: epoch:202, testing time: 901.6706297397614, epochs: 197, ave time:4.577008272790667
+[04/20 16:49:13] ScanObjectNNHardest INFO: Epoch 202 LR 0.000100 train_oa 99.44, val_oa 83.41, best val oa 83.87
+[04/20 16:50:03] ScanObjectNNHardest INFO: epoch:203, training time: 9710.214966535568, epochs: 198, ave time:49.04148972997762
+[04/20 16:50:08] ScanObjectNNHardest INFO: epoch:203, testing time: 906.4469232559204, epochs: 198, ave time:4.57801476391879
+[04/20 16:50:08] ScanObjectNNHardest INFO: Epoch 203 LR 0.000100 train_oa 99.57, val_oa 83.28, best val oa 83.87
+[04/20 16:50:56] ScanObjectNNHardest INFO: epoch:204, training time: 9758.680593252182, epochs: 199, ave time:49.03859594599086
+[04/20 16:51:01] ScanObjectNNHardest INFO: epoch:204, testing time: 911.2365584373474, epochs: 199, ave time:4.579078183102248
+[04/20 16:51:01] ScanObjectNNHardest INFO: Epoch 204 LR 0.000100 train_oa 99.58, val_oa 83.69, best val oa 83.87
+[04/20 16:51:50] ScanObjectNNHardest INFO: epoch:205, training time: 9806.992061853409, epochs: 200, ave time:49.03496030926704
+[04/20 16:51:54] ScanObjectNNHardest INFO: epoch:205, testing time: 916.0053691864014, epochs: 200, ave time:4.580026845932007
+[04/20 16:51:54] ScanObjectNNHardest INFO: Epoch 205 LR 0.000100 train_oa 99.68, val_oa 83.69, best val oa 83.87
+[04/20 16:52:45] ScanObjectNNHardest INFO: epoch:206, training time: 9856.924286603928, epochs: 201, ave time:49.03942431146233
+[04/20 16:52:48] ScanObjectNNHardest INFO: epoch:206, testing time: 919.3012816905975, epochs: 201, ave time:4.573638217366157
+[04/20 16:52:48] ScanObjectNNHardest INFO: Epoch 206 LR 0.000100 train_oa 99.63, val_oa 83.28, best val oa 83.87
+[04/20 16:53:38] ScanObjectNNHardest INFO: epoch:207, training time: 9906.795544147491, epochs: 202, ave time:49.043542297759856
+[04/20 16:53:43] ScanObjectNNHardest INFO: epoch:207, testing time: 924.0875294208527, epochs: 202, ave time:4.574690739707191
+[04/20 16:53:43] ScanObjectNNHardest INFO: Epoch 207 LR 0.000100 train_oa 99.57, val_oa 83.52, best val oa 83.87
+[04/20 16:54:31] ScanObjectNNHardest INFO: epoch:208, training time: 9955.087134838104, epochs: 203, ave time:49.03983810265076
+[04/20 16:54:36] ScanObjectNNHardest INFO: epoch:208, testing time: 928.8827903270721, epochs: 203, ave time:4.575777292251587
+[04/20 16:54:36] ScanObjectNNHardest INFO: Epoch 208 LR 0.000100 train_oa 99.59, val_oa 82.86, best val oa 83.87
+[04/20 16:55:24] ScanObjectNNHardest INFO: epoch:209, training time: 10003.492882013321, epochs: 204, ave time:49.03672981379079
+[04/20 16:55:29] ScanObjectNNHardest INFO: epoch:209, testing time: 933.6784372329712, epochs: 204, ave time:4.576855084475349
+[04/20 16:55:29] ScanObjectNNHardest INFO: Epoch 209 LR 0.000100 train_oa 99.54, val_oa 82.79, best val oa 83.87
+[04/20 16:56:19] ScanObjectNNHardest INFO: epoch:210, training time: 10053.336981773376, epochs: 205, ave time:49.04066820377257
+[04/20 16:56:22] ScanObjectNNHardest INFO: epoch:210, testing time: 936.9411437511444, epochs: 205, ave time:4.570444603664119
+[04/20 16:56:22] ScanObjectNNHardest INFO: Epoch 210 LR 0.000100 train_oa 99.58, val_oa 83.10, best val oa 83.87
+[04/20 16:57:12] ScanObjectNNHardest INFO: epoch:211, training time: 10103.162611246109, epochs: 206, ave time:49.04447869536946
+[04/20 16:57:17] ScanObjectNNHardest INFO: epoch:211, testing time: 941.7626597881317, epochs: 206, ave time:4.5716633970297655
+[04/20 16:57:17] ScanObjectNNHardest INFO: Epoch 211 LR 0.000100 train_oa 99.53, val_oa 83.21, best val oa 83.87
+[04/20 16:58:06] ScanObjectNNHardest INFO: epoch:212, training time: 10151.520861387253, epochs: 207, ave time:49.04116358158093
+[04/20 16:58:10] ScanObjectNNHardest INFO: epoch:212, testing time: 946.5672571659088, epochs: 207, ave time:4.572788681960912
+[04/20 16:58:10] ScanObjectNNHardest INFO: Epoch 212 LR 0.000100 train_oa 99.61, val_oa 82.65, best val oa 83.87
+[04/20 16:58:59] ScanObjectNNHardest INFO: epoch:213, training time: 10199.85595202446, epochs: 208, ave time:49.03776900011759
+[04/20 16:59:04] ScanObjectNNHardest INFO: epoch:213, testing time: 951.3403458595276, epochs: 208, ave time:4.57375166278619
+[04/20 16:59:04] ScanObjectNNHardest INFO: Epoch 213 LR 0.000100 train_oa 99.78, val_oa 83.31, best val oa 83.87
+[04/20 16:59:54] ScanObjectNNHardest INFO: epoch:214, training time: 10249.77565407753, epochs: 209, ave time:49.04198877549057
+[04/20 16:59:58] ScanObjectNNHardest INFO: epoch:214, testing time: 956.1019160747528, epochs: 209, ave time:4.574650316147142
+[04/20 16:59:58] ScanObjectNNHardest INFO: Epoch 214 LR 0.000100 train_oa 99.65, val_oa 83.21, best val oa 83.87
+[04/20 17:00:47] ScanObjectNNHardest INFO: epoch:215, training time: 10298.095696210861, epochs: 210, ave time:49.03855093433744
+[04/20 17:00:52] ScanObjectNNHardest INFO: epoch:215, testing time: 960.8773727416992, epochs: 210, ave time:4.5756065368652346
+[04/20 17:00:52] ScanObjectNNHardest INFO: Epoch 215 LR 0.000100 train_oa 99.61, val_oa 83.10, best val oa 83.87
+[04/20 17:01:40] ScanObjectNNHardest INFO: epoch:216, training time: 10346.504068613052, epochs: 211, ave time:49.035564306222994
+[04/20 17:01:45] ScanObjectNNHardest INFO: epoch:216, testing time: 965.6599113941193, epochs: 211, ave time:4.576587257792035
+[04/20 17:01:45] ScanObjectNNHardest INFO: Epoch 216 LR 0.000100 train_oa 99.70, val_oa 82.86, best val oa 83.87
+[04/20 17:02:34] ScanObjectNNHardest INFO: epoch:217, training time: 10395.013072013855, epochs: 212, ave time:49.03308052836724
+[04/20 17:02:38] ScanObjectNNHardest INFO: epoch:217, testing time: 970.4781818389893, epochs: 212, ave time:4.577727272825421
+[04/20 17:02:38] ScanObjectNNHardest INFO: Epoch 217 LR 0.000100 train_oa 99.65, val_oa 83.24, best val oa 83.87
+[04/20 17:03:28] ScanObjectNNHardest INFO: epoch:218, training time: 10444.972190618515, epochs: 213, ave time:49.03742812496955
+[04/20 17:03:33] ScanObjectNNHardest INFO: epoch:218, testing time: 975.2686898708344, epochs: 213, ave time:4.578726243525044
+[04/20 17:03:33] ScanObjectNNHardest INFO: Epoch 218 LR 0.000100 train_oa 99.57, val_oa 83.48, best val oa 83.87
+[04/20 17:04:22] ScanObjectNNHardest INFO: epoch:219, training time: 10493.325290203094, epochs: 214, ave time:49.03423032805184
+[04/20 17:04:26] ScanObjectNNHardest INFO: epoch:219, testing time: 980.0500974655151, epochs: 214, ave time:4.579673352642594
+[04/20 17:04:26] ScanObjectNNHardest INFO: Epoch 219 LR 0.000100 train_oa 99.65, val_oa 83.31, best val oa 83.87
+[04/20 17:05:15] ScanObjectNNHardest INFO: epoch:220, training time: 10541.73183965683, epochs: 215, ave time:49.03131088212479
+[04/20 17:05:20] ScanObjectNNHardest INFO: epoch:220, testing time: 984.8321571350098, epochs: 215, ave time:4.580614684348882
+[04/20 17:05:20] ScanObjectNNHardest INFO: Epoch 220 LR 0.000100 train_oa 99.61, val_oa 83.14, best val oa 83.87
+[04/20 17:06:10] ScanObjectNNHardest INFO: epoch:221, training time: 10591.554765462875, epochs: 216, ave time:49.03497576603183
+[04/20 17:06:13] ScanObjectNNHardest INFO: epoch:221, testing time: 988.0640144348145, epochs: 216, ave time:4.5743704371982155
+[04/20 17:06:13] ScanObjectNNHardest INFO: Epoch 221 LR 0.000100 train_oa 99.65, val_oa 83.00, best val oa 83.87
+[04/20 17:07:03] ScanObjectNNHardest INFO: epoch:222, training time: 10641.483303546906, epochs: 217, ave time:49.03909356473228
+[04/20 17:07:08] ScanObjectNNHardest INFO: epoch:222, testing time: 992.8502173423767, epochs: 217, ave time:4.575346623697588
+[04/20 17:07:08] ScanObjectNNHardest INFO: Epoch 222 LR 0.000100 train_oa 99.68, val_oa 83.34, best val oa 83.87
+[04/20 17:07:56] ScanObjectNNHardest INFO: epoch:223, training time: 10689.829755306244, epochs: 218, ave time:49.03591630874424
+[04/20 17:08:01] ScanObjectNNHardest INFO: epoch:223, testing time: 997.6301219463348, epochs: 218, ave time:4.576284963056581
+[04/20 17:08:01] ScanObjectNNHardest INFO: Epoch 223 LR 0.000100 train_oa 99.72, val_oa 83.14, best val oa 83.87
+[04/20 17:08:50] ScanObjectNNHardest INFO: epoch:224, training time: 10738.209843158722, epochs: 219, ave time:49.032921658259006
+[04/20 17:08:55] ScanObjectNNHardest INFO: epoch:224, testing time: 1002.636438369751, epochs: 219, ave time:4.578248577030826
+[04/20 17:08:55] ScanObjectNNHardest INFO: Epoch 224 LR 0.000100 train_oa 99.53, val_oa 83.34, best val oa 83.87
+[04/20 17:09:45] ScanObjectNNHardest INFO: epoch:225, training time: 10788.751344442368, epochs: 220, ave time:49.039778838374396
+[04/20 17:09:50] ScanObjectNNHardest INFO: epoch:225, testing time: 1007.6344435214996, epochs: 220, ave time:4.580156561461362
+[04/20 17:09:50] ScanObjectNNHardest INFO: Epoch 225 LR 0.000100 train_oa 99.69, val_oa 83.00, best val oa 83.87
+[04/20 17:10:41] ScanObjectNNHardest INFO: epoch:226, training time: 10838.954383850098, epochs: 221, ave time:49.045042460860174
+[04/20 17:10:45] ScanObjectNNHardest INFO: epoch:226, testing time: 1012.4439671039581, epochs: 221, ave time:4.581194421284878
+[04/20 17:10:45] ScanObjectNNHardest INFO: Epoch 226 LR 0.000100 train_oa 99.64, val_oa 83.17, best val oa 83.87
+[04/20 17:11:34] ScanObjectNNHardest INFO: epoch:227, training time: 10887.46348977089, epochs: 222, ave time:49.042628332301305
+[04/20 17:11:39] ScanObjectNNHardest INFO: epoch:227, testing time: 1017.2383549213409, epochs: 222, ave time:4.582154751897932
+[04/20 17:11:39] ScanObjectNNHardest INFO: Epoch 227 LR 0.000100 train_oa 99.61, val_oa 83.14, best val oa 83.87
+[04/20 17:12:27] ScanObjectNNHardest INFO: epoch:228, training time: 10935.881353616714, epochs: 223, ave time:49.0398266978328
+[04/20 17:12:32] ScanObjectNNHardest INFO: epoch:228, testing time: 1022.0450692176819, epochs: 223, ave time:4.583161745370771
+[04/20 17:12:32] ScanObjectNNHardest INFO: Epoch 228 LR 0.000100 train_oa 99.65, val_oa 83.17, best val oa 83.87
+[04/20 17:13:21] ScanObjectNNHardest INFO: epoch:229, training time: 10984.373079299927, epochs: 224, ave time:49.03737981830324
+[04/20 17:13:25] ScanObjectNNHardest INFO: epoch:229, testing time: 1026.8224318027496, epochs: 224, ave time:4.584028713405132
+[04/20 17:13:25] ScanObjectNNHardest INFO: Epoch 229 LR 0.000100 train_oa 99.56, val_oa 83.24, best val oa 83.87
+[04/20 17:14:16] ScanObjectNNHardest INFO: epoch:230, training time: 11034.346780061722, epochs: 225, ave time:49.041541244718765
+[04/20 17:14:20] ScanObjectNNHardest INFO: epoch:230, testing time: 1031.6370737552643, epochs: 225, ave time:4.585053661134508
+[04/20 17:14:20] ScanObjectNNHardest INFO: Epoch 230 LR 0.000100 train_oa 99.60, val_oa 83.24, best val oa 83.87
+[04/20 17:15:09] ScanObjectNNHardest INFO: epoch:231, training time: 11082.755003452301, epochs: 226, ave time:49.03873895332877
+[04/20 17:15:14] ScanObjectNNHardest INFO: epoch:231, testing time: 1036.4302070140839, epochs: 226, ave time:4.585974367318955
+[04/20 17:15:14] ScanObjectNNHardest INFO: Epoch 231 LR 0.000100 train_oa 99.68, val_oa 83.28, best val oa 83.87
+[04/20 17:16:02] ScanObjectNNHardest INFO: epoch:232, training time: 11131.123732089996, epochs: 227, ave time:49.03578736603523
+[04/20 17:16:07] ScanObjectNNHardest INFO: epoch:232, testing time: 1041.2172374725342, epochs: 227, ave time:4.586860076971516
+[04/20 17:16:07] ScanObjectNNHardest INFO: Epoch 232 LR 0.000100 train_oa 99.66, val_oa 82.93, best val oa 83.87
+[04/20 17:16:57] ScanObjectNNHardest INFO: epoch:233, training time: 11181.053473234177, epochs: 228, ave time:49.03970821593937
+[04/20 17:17:00] ScanObjectNNHardest INFO: epoch:233, testing time: 1044.4538748264313, epochs: 228, ave time:4.580938047484348
+[04/20 17:17:00] ScanObjectNNHardest INFO: Epoch 233 LR 0.000100 train_oa 99.70, val_oa 83.38, best val oa 83.87
+[04/20 17:17:50] ScanObjectNNHardest INFO: epoch:234, training time: 11231.065762758255, epochs: 229, ave time:49.04395529588758
+[04/20 17:17:55] ScanObjectNNHardest INFO: epoch:234, testing time: 1049.2588391304016, epochs: 229, ave time:4.581916328080356
+[04/20 17:17:55] ScanObjectNNHardest INFO: Epoch 234 LR 0.000100 train_oa 99.68, val_oa 83.45, best val oa 83.87
+[04/20 17:18:44] ScanObjectNNHardest INFO: epoch:235, training time: 11279.579920768738, epochs: 230, ave time:49.04165182942929
+[04/20 17:18:49] ScanObjectNNHardest INFO: epoch:235, testing time: 1054.0501005649567, epochs: 230, ave time:4.582826524195464
+[04/20 17:18:49] ScanObjectNNHardest INFO: Epoch 235 LR 0.000100 train_oa 99.70, val_oa 83.28, best val oa 83.87
+[04/20 17:19:37] ScanObjectNNHardest INFO: epoch:236, training time: 11328.000056266785, epochs: 231, ave time:49.03896128254019
+[04/20 17:19:42] ScanObjectNNHardest INFO: epoch:236, testing time: 1058.8593518733978, epochs: 231, ave time:4.583806718066657
+[04/20 17:19:42] ScanObjectNNHardest INFO: Epoch 236 LR 0.000100 train_oa 99.71, val_oa 83.66, best val oa 83.87
+[04/20 17:20:32] ScanObjectNNHardest INFO: epoch:237, training time: 11377.896302223206, epochs: 232, ave time:49.042656475100024
+[04/20 17:20:35] ScanObjectNNHardest INFO: epoch:237, testing time: 1062.1017174720764, epochs: 232, ave time:4.578024644276192
+[04/20 17:20:35] ScanObjectNNHardest INFO: Epoch 237 LR 0.000100 train_oa 99.75, val_oa 83.83, best val oa 83.87
+[04/20 17:21:25] ScanObjectNNHardest INFO: epoch:238, training time: 11427.859553337097, epochs: 233, ave time:49.04660752505192
+[04/20 17:21:30] ScanObjectNNHardest INFO: epoch:238, testing time: 1066.88027882576, epochs: 233, ave time:4.578885316848755
+[04/20 17:21:30] ScanObjectNNHardest INFO: Epoch 238 LR 0.000100 train_oa 99.60, val_oa 83.31, best val oa 83.87
+[04/20 17:22:19] ScanObjectNNHardest INFO: epoch:239, training time: 11476.250080823898, epochs: 234, ave time:49.0438037642047
+[04/20 17:22:23] ScanObjectNNHardest INFO: epoch:239, testing time: 1071.6608262062073, epochs: 234, ave time:4.579747120539348
+[04/20 17:22:23] ScanObjectNNHardest INFO: Epoch 239 LR 0.000100 train_oa 99.60, val_oa 83.62, best val oa 83.87
+[04/20 17:23:12] ScanObjectNNHardest INFO: epoch:240, training time: 11524.703131914139, epochs: 235, ave time:49.04128992303889
+[04/20 17:23:17] ScanObjectNNHardest INFO: epoch:240, testing time: 1076.4501178264618, epochs: 235, ave time:4.580638799261539
+[04/20 17:23:17] ScanObjectNNHardest INFO: Epoch 240 LR 0.000100 train_oa 99.71, val_oa 83.17, best val oa 83.87
+[04/20 17:24:07] ScanObjectNNHardest INFO: epoch:241, training time: 11574.688245534897, epochs: 236, ave time:49.04528917599533
+[04/20 17:24:10] ScanObjectNNHardest INFO: epoch:241, testing time: 1079.6879098415375, epochs: 236, ave time:4.57494877051499
+[04/20 17:24:10] ScanObjectNNHardest INFO: Epoch 241 LR 0.000100 train_oa 99.67, val_oa 83.55, best val oa 83.87
+[04/20 17:25:00] ScanObjectNNHardest INFO: epoch:242, training time: 11624.644404649734, epochs: 237, ave time:49.04913250907061
+[04/20 17:25:05] ScanObjectNNHardest INFO: epoch:242, testing time: 1084.4854114055634, epochs: 237, ave time:4.57588781183782
+[04/20 17:25:05] ScanObjectNNHardest INFO: Epoch 242 LR 0.000100 train_oa 99.75, val_oa 82.79, best val oa 83.87
+[04/20 17:25:53] ScanObjectNNHardest INFO: epoch:243, training time: 11672.992678165436, epochs: 238, ave time:49.046187723384186
+[04/20 17:25:58] ScanObjectNNHardest INFO: epoch:243, testing time: 1089.3197910785675, epochs: 238, ave time:4.576973912094822
+[04/20 17:25:58] ScanObjectNNHardest INFO: Epoch 243 LR 0.000100 train_oa 99.67, val_oa 83.48, best val oa 83.87
+[04/20 17:26:47] ScanObjectNNHardest INFO: epoch:244, training time: 11721.36462688446, epochs: 239, ave time:49.04336663968393
+[04/20 17:26:52] ScanObjectNNHardest INFO: epoch:244, testing time: 1094.1133613586426, epochs: 239, ave time:4.5778801730487135
+[04/20 17:26:52] ScanObjectNNHardest INFO: Epoch 244 LR 0.000100 train_oa 99.67, val_oa 83.07, best val oa 83.87
+[04/20 17:27:42] ScanObjectNNHardest INFO: epoch:245, training time: 11771.424541473389, epochs: 240, ave time:49.04760225613912
+[04/20 17:27:45] ScanObjectNNHardest INFO: epoch:245, testing time: 1097.286788225174, epochs: 240, ave time:4.572028284271558
+[04/20 17:27:45] ScanObjectNNHardest INFO: Epoch 245 LR 0.000100 train_oa 99.67, val_oa 82.72, best val oa 83.87
+[04/20 17:28:35] ScanObjectNNHardest INFO: epoch:246, training time: 11821.330769777298, epochs: 241, ave time:49.05116501982281
+[04/20 17:28:40] ScanObjectNNHardest INFO: epoch:246, testing time: 1102.0715918540955, epochs: 241, ave time:4.5729111695190685
+[04/20 17:28:40] ScanObjectNNHardest INFO: Epoch 246 LR 0.000100 train_oa 99.72, val_oa 83.10, best val oa 83.87
+[04/20 17:29:28] ScanObjectNNHardest INFO: epoch:247, training time: 11869.822497606277, epochs: 242, ave time:49.04885329589371
+[04/20 17:29:33] ScanObjectNNHardest INFO: epoch:247, testing time: 1106.8724772930145, epochs: 242, ave time:4.573853211954606
+[04/20 17:29:33] ScanObjectNNHardest INFO: Epoch 247 LR 0.000100 train_oa 99.63, val_oa 83.21, best val oa 83.87
+[04/20 17:30:22] ScanObjectNNHardest INFO: epoch:248, training time: 11918.286781549454, epochs: 243, ave time:49.04644766069734
+[04/20 17:30:26] ScanObjectNNHardest INFO: epoch:248, testing time: 1111.6564965248108, epochs: 243, ave time:4.574718092694694
+[04/20 17:30:26] ScanObjectNNHardest INFO: Epoch 248 LR 0.000100 train_oa 99.66, val_oa 83.52, best val oa 83.87
+[04/20 17:31:17] ScanObjectNNHardest INFO: epoch:249, training time: 11968.292325735092, epochs: 244, ave time:49.05037838416021
+[04/20 17:31:21] ScanObjectNNHardest INFO: epoch:249, testing time: 1116.4819695949554, epochs: 244, ave time:4.575745777028506
+[04/20 17:31:21] ScanObjectNNHardest INFO: Epoch 249 LR 0.000100 train_oa 99.82, val_oa 82.79, best val oa 83.87
+[04/20 17:32:10] ScanObjectNNHardest INFO: epoch:250, training time: 12016.628270864487, epochs: 245, ave time:49.047462330059126
+[04/20 17:32:15] ScanObjectNNHardest INFO: epoch:250, testing time: 1121.27876329422, epochs: 245, ave time:4.576648013445796
+[04/20 17:32:15] ScanObjectNNHardest INFO: Epoch 250 LR 0.000100 train_oa 99.67, val_oa 83.14, best val oa 83.87
+[04/20 17:32:20] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 55.42%
+bin       : 86.93%
+box       : 49.62%
+cabinet   : 87.90%
+chair     : 94.10%
+desk      : 71.33%
+display   : 82.35%
+door      : 93.81%
+shelf     : 89.21%
+table     : 69.26%
+bed       : 82.73%
+pillow    : 80.95%
+sink      : 81.67%
+sofa      : 90.95%
+toilet    : 91.76%
+E@197	OA: 83.14	mAcc: 80.53
+
+[04/20 17:32:20] ScanObjectNNHardest INFO: Successful Loading the ckpt from log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 17:32:20] ScanObjectNNHardest INFO: ckpts @ 197 epoch( {'best_val': 83.86537170410156} )
+[04/20 17:32:23] ScanObjectNNHardest INFO: 
+Classes	Acc
+bag       : 62.65%
+bin       : 82.41%
+box       : 51.13%
+cabinet   : 88.44%
+chair     : 94.87%
+desk      : 76.00%
+display   : 85.78%
+door      : 93.33%
+shelf     : 90.87%
+table     : 71.48%
+bed       : 81.82%
+pillow    : 81.90%
+sink      : 80.00%
+sofa      : 91.43%
+toilet    : 85.88%
+E@197	OA: 83.87	mAcc: 81.20
+

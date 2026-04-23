@@ -1,0 +1,46 @@
+epoch: 204 
+{'acc': 83.86537170410156, 'corruption': 'clean'} 
+{'OA': 83.865, 'corruption': 'clean', 'level': 'Overall'} 
+{'acc': 61.068702697753906, 'corruption': 'scale', 'level': 0} 
+{'acc': 59.403194427490234, 'corruption': 'scale', 'level': 1} 
+{'acc': 58.81332015991211, 'corruption': 'scale', 'level': 2} 
+{'acc': 57.980567932128906, 'corruption': 'scale', 'level': 3} 
+{'acc': 56.8702278137207, 'corruption': 'scale', 'level': 4} 
+{'OA': 58.827, 'corruption': 'scale', 'level': 'Overall'} 
+{'acc': 67.90423583984375, 'corruption': 'jitter', 'level': 0} 
+{'acc': 50.52047348022461, 'corruption': 'jitter', 'level': 1} 
+{'acc': 34.836917877197266, 'corruption': 'jitter', 'level': 2} 
+{'acc': 25.364330291748047, 'corruption': 'jitter', 'level': 3} 
+{'acc': 22.068008422851562, 'corruption': 'jitter', 'level': 4} 
+{'OA': 40.139, 'corruption': 'jitter', 'level': 'Overall'} 
+{'acc': 83.41429901123047, 'corruption': 'rotate', 'level': 0} 
+{'acc': 81.7140884399414, 'corruption': 'rotate', 'level': 1} 
+{'acc': 77.72380065917969, 'corruption': 'rotate', 'level': 2} 
+{'acc': 72.34558868408203, 'corruption': 'rotate', 'level': 3} 
+{'acc': 62.87300491333008, 'corruption': 'rotate', 'level': 4} 
+{'OA': 75.614, 'corruption': 'rotate', 'level': 'Overall'} 
+{'acc': 78.31367492675781, 'corruption': 'dropout_global', 'level': 0} 
+{'acc': 73.87230682373047, 'corruption': 'dropout_global', 'level': 1} 
+{'acc': 62.664817810058594, 'corruption': 'dropout_global', 'level': 2} 
+{'acc': 43.54615020751953, 'corruption': 'dropout_global', 'level': 3} 
+{'acc': 19.32685661315918, 'corruption': 'dropout_global', 'level': 4} 
+{'OA': 55.545, 'corruption': 'dropout_global', 'level': 'Overall'} 
+{'acc': 80.4996566772461, 'corruption': 'dropout_local', 'level': 0} 
+{'acc': 79.493408203125, 'corruption': 'dropout_local', 'level': 1} 
+{'acc': 74.35807800292969, 'corruption': 'dropout_local', 'level': 2} 
+{'acc': 69.36155700683594, 'corruption': 'dropout_local', 'level': 3} 
+{'acc': 61.38098907470703, 'corruption': 'dropout_local', 'level': 4} 
+{'OA': 73.019, 'corruption': 'dropout_local', 'level': 'Overall'} 
+{'acc': 60.5482292175293, 'corruption': 'add_global', 'level': 0} 
+{'acc': 57.18251419067383, 'corruption': 'add_global', 'level': 1} 
+{'acc': 55.82928466796875, 'corruption': 'add_global', 'level': 2} 
+{'acc': 54.23316955566406, 'corruption': 'add_global', 'level': 3} 
+{'acc': 53.99028778076172, 'corruption': 'add_global', 'level': 4} 
+{'OA': 56.357, 'corruption': 'add_global', 'level': 'Overall'} 
+{'acc': 81.2977066040039, 'corruption': 'add_local', 'level': 0} 
+{'acc': 80.63844299316406, 'corruption': 'add_local', 'level': 1} 
+{'acc': 80.32616424560547, 'corruption': 'add_local', 'level': 2} 
+{'acc': 79.56279754638672, 'corruption': 'add_local', 'level': 3} 
+{'acc': 79.87509155273438, 'corruption': 'add_local', 'level': 4} 
+{'OA': 80.34, 'corruption': 'add_local', 'level': 'Overall'} 
+{'mOA': 62.834} 

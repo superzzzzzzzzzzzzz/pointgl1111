@@ -1,0 +1,371 @@
+[04/20 21:17:24] ScanObjectNNHardest INFO: dist_url: tcp://localhost:8888
+dist_backend: nccl
+multiprocessing_distributed: False
+ngpus_per_node: 1
+world_size: 1
+launcher: mp
+local_rank: 0
+use_gpu: True
+seed: 1653
+epoch: 0
+epochs: 250
+ignore_index: None
+val_fn: validate
+deterministic: False
+sync_bn: False
+criterion_args:
+  NAME: SmoothCrossEntropy
+  label_smoothing: 0.3
+use_mask: False
+grad_norm_clip: 10
+layer_decay: 0
+step_per_update: 1
+start_epoch: 1
+sched_on_epoch: True
+wandb:
+  use_wandb: False
+  project: PointNeXt-ScanObjectNN
+  tags: ['scanobjectnn', 'scanobjectnnc', 'pointgl_scale_add_aug_valcorruption', 'ngpus1', 'seed1653']
+  name: scanobjectnn-scanobjectnnc-pointgl_scale_add_aug_valcorruption-ngpus1-seed1653-20260420-211724-D6cWkFaZEcwwfa8jdutKeM
+use_amp: False
+use_voting: False
+val_freq: 1
+resume: False
+test: False
+finetune: False
+mode: scanobjectnnc
+logname: None
+load_path: None
+print_freq: 10
+save_freq: -1
+root_dir: log/scanobjectnn
+pretrained_path: /home/zhuhaoran/PointGL/log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+datatransforms:
+  train: ['PointsToTensor', 'PointCloudScaling', 'PointCloudCenterAndNormalize', 'PointCloudRotation']
+  val: ['PointsToTensor', 'PointCloudCenterAndNormalize']
+  vote: ['PointCloudRotation']
+  kwargs:
+    scale: [0.9, 1.1]
+    angle: [0.0, 1.0, 0.0]
+    gravity_dim: 1
+feature_keys: pos
+dataset:
+  common:
+    NAME: ScanObjectNNHardest
+    data_dir: ./data/ScanObjectNN/h5_files/main_split
+  train:
+    split: train
+  val:
+    split: val
+    num_points: 1024
+num_points: 1024
+num_classes: 15
+batch_size: 32
+val_batch_size: 64
+dataloader:
+  num_workers: 6
+lr: 0.002
+optimizer:
+  NAME: adamw
+  weight_decay: 0.05
+sched: cosine
+warmup_epochs: 0
+min_lr: 0.0001
+t_max: 200
+log_dir: log/scanobjectnn/scanobjectnn-scanobjectnnc-pointgl_scale_add_aug_valcorruption-ngpus1-seed1653-20260420-211724-D6cWkFaZEcwwfa8jdutKeM
+model:
+  NAME: BaseCls
+  encoder_args:
+    NAME: PointGLEncoder
+    in_channels: 4
+    class_num: 15
+    embed_dim: 64
+    groups: 1
+    res_expansion: 1.0
+    activation: relu
+    bias: False
+    use_xyz: False
+    normalize: anchor
+    with_relu: False
+    dim_expansion: [2, 2, 2, 2]
+    pre_blocks: [1, 1, 1, 1]
+    radii: [0.1, 0.2, 0.4, 0.8]
+    k_neighbors: [24, 24, 24, 24]
+    reducers: [2, 2, 2, 2]
+  cls_args:
+    NAME: ClsHead
+    num_classes: 15
+    mlps: [512, 256]
+    norm_args:
+      norm: bn1d
+datatransforms_scanobjectnn_c:
+  val: ['PointsToTensor', 'PointCloudCenterAndNormalize']
+  kwargs:
+    gravity_dim: 1
+rank: 0
+distributed: False
+mp: False
+task_name: scanobjectnn
+exp_name: pointgl_scale_add_aug_valcorruption
+opts: 
+run_name: scanobjectnn-scanobjectnnc-pointgl_scale_add_aug_valcorruption-ngpus1-seed1653-20260420-211724-D6cWkFaZEcwwfa8jdutKeM
+run_dir: log/scanobjectnn/scanobjectnn-scanobjectnnc-pointgl_scale_add_aug_valcorruption-ngpus1-seed1653-20260420-211724-D6cWkFaZEcwwfa8jdutKeM
+exp_dir: log/scanobjectnn/scanobjectnn-scanobjectnnc-pointgl_scale_add_aug_valcorruption-ngpus1-seed1653-20260420-211724-D6cWkFaZEcwwfa8jdutKeM
+ckpt_dir: log/scanobjectnn/scanobjectnn-scanobjectnnc-pointgl_scale_add_aug_valcorruption-ngpus1-seed1653-20260420-211724-D6cWkFaZEcwwfa8jdutKeM/checkpoint
+log_path: log/scanobjectnn/scanobjectnn-scanobjectnnc-pointgl_scale_add_aug_valcorruption-ngpus1-seed1653-20260420-211724-D6cWkFaZEcwwfa8jdutKeM/scanobjectnn-scanobjectnnc-pointgl_scale_add_aug_valcorruption-ngpus1-seed1653-20260420-211724-D6cWkFaZEcwwfa8jdutKeM.log
+cfg_path: log/scanobjectnn/scanobjectnn-scanobjectnnc-pointgl_scale_add_aug_valcorruption-ngpus1-seed1653-20260420-211724-D6cWkFaZEcwwfa8jdutKeM/cfg.yaml
+[04/20 21:17:28] ScanObjectNNHardest INFO: BaseCls(
+  (encoder): PointGLEncoder(
+    (embedding): ConvBNReLU1D(
+      (act): ReLU(inplace=True)
+      (net): Sequential(
+        (0): Conv1d(4, 64, kernel_size=(1,), stride=(1,), bias=False)
+        (1): BatchNorm1d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+      )
+    )
+    (extract_feat_list): ModuleList(
+      (0): Extraction_Feat_Relu(
+        (transfer): ConvBNReLU1D(
+          (act): ReLU(inplace=True)
+          (net): Sequential(
+            (0): Conv1d(64, 128, kernel_size=(1,), stride=(1,), bias=False)
+            (1): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (2): ReLU(inplace=True)
+          )
+        )
+        (operation): Sequential(
+          (0): ConvBNReLURes1D_woRelu(
+            (act): ReLU(inplace=True)
+            (net1): Sequential(
+              (0): Conv1d(128, 128, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+            (net2): Sequential(
+              (0): Conv1d(128, 128, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            )
+          )
+        )
+      )
+      (1): Extraction_Feat_Relu(
+        (transfer): ConvBNReLU1D(
+          (act): ReLU(inplace=True)
+          (net): Sequential(
+            (0): Conv1d(128, 256, kernel_size=(1,), stride=(1,), bias=False)
+            (1): BatchNorm1d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (2): ReLU(inplace=True)
+          )
+        )
+        (operation): Sequential(
+          (0): ConvBNReLURes1D_woRelu(
+            (act): ReLU(inplace=True)
+            (net1): Sequential(
+              (0): Conv1d(256, 256, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+            (net2): Sequential(
+              (0): Conv1d(256, 256, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            )
+          )
+        )
+      )
+      (2): Extraction_Feat_Relu(
+        (transfer): ConvBNReLU1D(
+          (act): ReLU(inplace=True)
+          (net): Sequential(
+            (0): Conv1d(256, 512, kernel_size=(1,), stride=(1,), bias=False)
+            (1): BatchNorm1d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (2): ReLU(inplace=True)
+          )
+        )
+        (operation): Sequential(
+          (0): ConvBNReLURes1D_woRelu(
+            (act): ReLU(inplace=True)
+            (net1): Sequential(
+              (0): Conv1d(512, 512, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+            (net2): Sequential(
+              (0): Conv1d(512, 512, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            )
+          )
+        )
+      )
+      (3): Extraction_Feat_Relu(
+        (transfer): ConvBNReLU1D(
+          (act): ReLU(inplace=True)
+          (net): Sequential(
+            (0): Conv1d(512, 1024, kernel_size=(1,), stride=(1,), bias=False)
+            (1): BatchNorm1d(1024, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (2): ReLU(inplace=True)
+          )
+        )
+        (operation): Sequential(
+          (0): ConvBNReLURes1D_woRelu(
+            (act): ReLU(inplace=True)
+            (net1): Sequential(
+              (0): Conv1d(1024, 1024, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(1024, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+              (2): ReLU(inplace=True)
+            )
+            (net2): Sequential(
+              (0): Conv1d(1024, 1024, kernel_size=(1,), stride=(1,), bias=False)
+              (1): BatchNorm1d(1024, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            )
+          )
+        )
+      )
+    )
+    (pointset_grouper_list): ModuleList(
+      (0): PointsetGrouper(
+        (ballquery): QueryAndGroup()
+      )
+      (1): PointsetGrouper(
+        (ballquery): QueryAndGroup()
+      )
+      (2): PointsetGrouper(
+        (ballquery): QueryAndGroup()
+      )
+      (3): PointsetGrouper(
+        (ballquery): QueryAndGroup()
+      )
+    )
+  )
+  (prediction): ClsHead(
+    (head): Sequential(
+      (0): Sequential(
+        (0): Linear(in_features=1024, out_features=512, bias=False)
+        (1): BatchNorm1d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+      )
+      (1): Dropout(p=0.5, inplace=False)
+      (2): Sequential(
+        (0): Linear(in_features=512, out_features=256, bias=False)
+        (1): BatchNorm1d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+      )
+      (3): Dropout(p=0.5, inplace=False)
+      (4): Sequential(
+        (0): Linear(in_features=256, out_features=15, bias=True)
+      )
+    )
+  )
+  (criterion): SmoothCrossEntropy()
+)
+[04/20 21:17:28] ScanObjectNNHardest INFO: Number of params: 4.1581 M
+[04/20 21:17:28] ScanObjectNNHardest INFO: Param groups = {
+  "decay": {
+    "weight_decay": 0.05,
+    "params": [
+      "encoder.embedding.net.0.weight",
+      "encoder.extract_feat_list.0.transfer.net.0.weight",
+      "encoder.extract_feat_list.0.operation.0.net1.0.weight",
+      "encoder.extract_feat_list.0.operation.0.net2.0.weight",
+      "encoder.extract_feat_list.1.transfer.net.0.weight",
+      "encoder.extract_feat_list.1.operation.0.net1.0.weight",
+      "encoder.extract_feat_list.1.operation.0.net2.0.weight",
+      "encoder.extract_feat_list.2.transfer.net.0.weight",
+      "encoder.extract_feat_list.2.operation.0.net1.0.weight",
+      "encoder.extract_feat_list.2.operation.0.net2.0.weight",
+      "encoder.extract_feat_list.3.transfer.net.0.weight",
+      "encoder.extract_feat_list.3.operation.0.net1.0.weight",
+      "encoder.extract_feat_list.3.operation.0.net2.0.weight",
+      "encoder.pointset_grouper_list.0.affine_alpha",
+      "encoder.pointset_grouper_list.0.affine_beta",
+      "encoder.pointset_grouper_list.1.affine_alpha",
+      "encoder.pointset_grouper_list.1.affine_beta",
+      "encoder.pointset_grouper_list.2.affine_alpha",
+      "encoder.pointset_grouper_list.2.affine_beta",
+      "encoder.pointset_grouper_list.3.affine_alpha",
+      "encoder.pointset_grouper_list.3.affine_beta",
+      "prediction.head.0.0.weight",
+      "prediction.head.2.0.weight",
+      "prediction.head.4.0.weight"
+    ],
+    "lr_scale": 1.0
+  },
+  "no_decay": {
+    "weight_decay": 0.0,
+    "params": [
+      "encoder.embedding.net.1.weight",
+      "encoder.embedding.net.1.bias",
+      "encoder.extract_feat_list.0.transfer.net.1.weight",
+      "encoder.extract_feat_list.0.transfer.net.1.bias",
+      "encoder.extract_feat_list.0.operation.0.net1.1.weight",
+      "encoder.extract_feat_list.0.operation.0.net1.1.bias",
+      "encoder.extract_feat_list.0.operation.0.net2.1.weight",
+      "encoder.extract_feat_list.0.operation.0.net2.1.bias",
+      "encoder.extract_feat_list.1.transfer.net.1.weight",
+      "encoder.extract_feat_list.1.transfer.net.1.bias",
+      "encoder.extract_feat_list.1.operation.0.net1.1.weight",
+      "encoder.extract_feat_list.1.operation.0.net1.1.bias",
+      "encoder.extract_feat_list.1.operation.0.net2.1.weight",
+      "encoder.extract_feat_list.1.operation.0.net2.1.bias",
+      "encoder.extract_feat_list.2.transfer.net.1.weight",
+      "encoder.extract_feat_list.2.transfer.net.1.bias",
+      "encoder.extract_feat_list.2.operation.0.net1.1.weight",
+      "encoder.extract_feat_list.2.operation.0.net1.1.bias",
+      "encoder.extract_feat_list.2.operation.0.net2.1.weight",
+      "encoder.extract_feat_list.2.operation.0.net2.1.bias",
+      "encoder.extract_feat_list.3.transfer.net.1.weight",
+      "encoder.extract_feat_list.3.transfer.net.1.bias",
+      "encoder.extract_feat_list.3.operation.0.net1.1.weight",
+      "encoder.extract_feat_list.3.operation.0.net1.1.bias",
+      "encoder.extract_feat_list.3.operation.0.net2.1.weight",
+      "encoder.extract_feat_list.3.operation.0.net2.1.bias",
+      "prediction.head.0.1.weight",
+      "prediction.head.0.1.bias",
+      "prediction.head.2.1.weight",
+      "prediction.head.2.1.bias",
+      "prediction.head.4.0.bias"
+    ],
+    "lr_scale": 1.0
+  }
+}
+[04/20 21:17:28] ScanObjectNNHardest INFO: Successfully load ScanObjectNN val size: (2882, 1024, 3), num_classes: 15
+[04/20 21:17:28] ScanObjectNNHardest INFO: length of validation dataset: 2882
+[04/20 21:17:29] ScanObjectNNHardest INFO: Successfully load ScanObjectNN val size: (2882, 1024, 3), num_classes: 15
+[04/20 21:17:29] ScanObjectNNHardest INFO: number of classes of the dataset: 15, number of points sampled from dataset: 1024, number of points as model input: 1024
+[04/20 21:17:29] ScanObjectNNHardest INFO: Evaluating ScanObjectNN-C from /home/zhuhaoran/PointGL/log/scanobjectnn/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH/checkpoint/scanobjectnn-train-pointgl_scale_add_aug-ngpus1-seed3407-20260420-134805-R3jnyqnV9QpSSocZ5nMLFH_ckpt_best.pth
+[04/20 21:17:29] ScanObjectNNHardest INFO: Successfully load ScanObjectNN clean size: (2882, 1024, 3), num_classes: 15
+[04/20 21:17:37] ScanObjectNNHardest INFO: Successfully load ScanObjectNN scale_0 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:17:43] ScanObjectNNHardest INFO: Successfully load ScanObjectNN scale_1 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:17:48] ScanObjectNNHardest INFO: Successfully load ScanObjectNN scale_2 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:17:53] ScanObjectNNHardest INFO: Successfully load ScanObjectNN scale_3 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:17:58] ScanObjectNNHardest INFO: Successfully load ScanObjectNN scale_4 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:03] ScanObjectNNHardest INFO: Successfully load ScanObjectNN jitter_0 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:06] ScanObjectNNHardest INFO: Successfully load ScanObjectNN jitter_1 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:11] ScanObjectNNHardest INFO: Successfully load ScanObjectNN jitter_2 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:16] ScanObjectNNHardest INFO: Successfully load ScanObjectNN jitter_3 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:21] ScanObjectNNHardest INFO: Successfully load ScanObjectNN jitter_4 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:27] ScanObjectNNHardest INFO: Successfully load ScanObjectNN rotate_0 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:32] ScanObjectNNHardest INFO: Successfully load ScanObjectNN rotate_1 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:35] ScanObjectNNHardest INFO: Successfully load ScanObjectNN rotate_2 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:41] ScanObjectNNHardest INFO: Successfully load ScanObjectNN rotate_3 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:46] ScanObjectNNHardest INFO: Successfully load ScanObjectNN rotate_4 size: (2882, 1024, 3), num_classes: 15
+[04/20 21:18:51] ScanObjectNNHardest INFO: Successfully load ScanObjectNN dropout_global_0 size: (2882, 768, 3), num_classes: 15
+[04/20 21:18:56] ScanObjectNNHardest INFO: Successfully load ScanObjectNN dropout_global_1 size: (2882, 640, 3), num_classes: 15
+[04/20 21:19:00] ScanObjectNNHardest INFO: Successfully load ScanObjectNN dropout_global_2 size: (2882, 512, 3), num_classes: 15
+[04/20 21:19:03] ScanObjectNNHardest INFO: Successfully load ScanObjectNN dropout_global_3 size: (2882, 384, 3), num_classes: 15
+[04/20 21:19:03] ScanObjectNNHardest INFO: Successfully load ScanObjectNN dropout_global_4 size: (2882, 256, 3), num_classes: 15
+[04/20 21:19:05] ScanObjectNNHardest INFO: Successfully load ScanObjectNN dropout_local_0 size: (2882, 924, 3), num_classes: 15
+[04/20 21:19:11] ScanObjectNNHardest INFO: Successfully load ScanObjectNN dropout_local_1 size: (2882, 824, 3), num_classes: 15
+[04/20 21:19:15] ScanObjectNNHardest INFO: Successfully load ScanObjectNN dropout_local_2 size: (2882, 724, 3), num_classes: 15
+[04/20 21:19:19] ScanObjectNNHardest INFO: Successfully load ScanObjectNN dropout_local_3 size: (2882, 624, 3), num_classes: 15
+[04/20 21:19:23] ScanObjectNNHardest INFO: Successfully load ScanObjectNN dropout_local_4 size: (2882, 524, 3), num_classes: 15
+[04/20 21:19:26] ScanObjectNNHardest INFO: Successfully load ScanObjectNN add_global_0 size: (2882, 1034, 3), num_classes: 15
+[04/20 21:19:31] ScanObjectNNHardest INFO: Successfully load ScanObjectNN add_global_1 size: (2882, 1044, 3), num_classes: 15
+[04/20 21:19:34] ScanObjectNNHardest INFO: Successfully load ScanObjectNN add_global_2 size: (2882, 1054, 3), num_classes: 15
+[04/20 21:19:39] ScanObjectNNHardest INFO: Successfully load ScanObjectNN add_global_3 size: (2882, 1064, 3), num_classes: 15
+[04/20 21:19:44] ScanObjectNNHardest INFO: Successfully load ScanObjectNN add_global_4 size: (2882, 1074, 3), num_classes: 15
+[04/20 21:19:49] ScanObjectNNHardest INFO: Successfully load ScanObjectNN add_local_0 size: (2882, 1124, 3), num_classes: 15
+[04/20 21:19:54] ScanObjectNNHardest INFO: Successfully load ScanObjectNN add_local_1 size: (2882, 1224, 3), num_classes: 15
+[04/20 21:20:00] ScanObjectNNHardest INFO: Successfully load ScanObjectNN add_local_2 size: (2882, 1324, 3), num_classes: 15
+[04/20 21:20:05] ScanObjectNNHardest INFO: Successfully load ScanObjectNN add_local_3 size: (2882, 1424, 3), num_classes: 15
+[04/20 21:20:08] ScanObjectNNHardest INFO: Successfully load ScanObjectNN add_local_4 size: (2882, 1524, 3), num_classes: 15
